@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', 'Noto Sans SC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Clinical Paper Light palette */
+    --bg-primary: #f6f8fb;
+    --bg-secondary: #ffffff;
+    --bg-elevated: #edf2f7;
+    --bg-monitor: #09131f;
+    --border-subtle: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-teal: #059669;
+    --accent-cyan: #0284c7;
+    --accent-amber: #d97706;
+    --accent-violet: #6d28d9;
+  }
+
+  .dark {
+    /* Medical Telemetry Dark palette */
+    --bg-primary: #060b12;
+    --bg-secondary: #0b1320;
+    --bg-elevated: #101b2d;
+    --bg-monitor: #050a11;
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(56, 189, 248, 0.26);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-teal: #00f5b8;
+    --accent-cyan: #38bdf8;
+    --accent-amber: #f59e0b;
+    --accent-violet: #a78bfa;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Subtle telemetry background dot grid */
+.telemetry-bg {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(0, 245, 184, 0.08), transparent 42%),
+    radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.08), transparent 38%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.light .telemetry-bg {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(5, 150, 105, 0.06), transparent 45%),
+    radial-gradient(circle at 86% 16%, rgba(2, 132, 199, 0.06), transparent 40%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Hide scrollbars cleanly for mobile horizontal filter pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Heartbeat pulse ring on J-wave */
+@keyframes pulse-j {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-j {
+  animation: pulse-j 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Clean print stylesheet for standalone CV page */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  html,
+  body,
+  .dark,
+  .light {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10.5pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cv-print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .cv-print-sheet * {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .cv-print-sheet .cv-print-muted {
+    color: #475569 !important;
+  }
+
+  .cv-print-sheet .cv-print-badge {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+
+  .cv-print-section {
+    break-inside: avoid-page;
+  }
+
+  a {
+    text-decoration: none !important;
+  }
+}
