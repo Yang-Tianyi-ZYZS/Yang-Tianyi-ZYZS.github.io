@@ -31,6 +31,8 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot>({
     bpm: 68,
     jjMs: 882,
+    sbp: 118,
+    dbp: 76,
     sqi: 98.4,
     beatCount: 0,
   });
@@ -179,11 +181,11 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                 </div>
 
                 {/* Right Side Telemetry Vitals Column */}
-                <div className="col-span-3 flex flex-col justify-between gap-2">
+                <div className="col-span-3 flex h-[325px] flex-col justify-between gap-2">
                   {/* Heart Rate */}
-                  <div className="rounded-xl border border-emerald-500/25 bg-[#050c16] p-2.5">
+                  <div className="rounded-xl border border-emerald-500/25 bg-[#050c16] px-2.5 py-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400/80">
+                      <span className="font-mono text-[9.5px] uppercase tracking-wider text-emerald-400/85">
                         {t.hero.metricHr}
                       </span>
                       <span
@@ -194,51 +196,81 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                         }`}
                       />
                     </div>
-                    <div className="mt-1 flex items-baseline gap-1 font-mono">
-                      <span className="text-2xl font-bold tabular-nums text-emerald-300">
+                    <div className="mt-0.5 flex items-baseline gap-1 font-mono">
+                      <span className="text-2xl font-bold leading-none tabular-nums text-emerald-300">
                         {telemetry.bpm}
                       </span>
                       <span className="text-[10px] text-emerald-400/70">BPM</span>
                     </div>
                   </div>
 
-                  {/* J-J Interval */}
-                  <div className="rounded-xl border border-sky-500/25 bg-[#050c16] p-2.5">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-sky-400/80">
-                      {t.hero.metricJj}
-                    </span>
-                    <div className="mt-1 flex items-baseline gap-1 font-mono">
-                      <span className="text-xl font-bold tabular-nums text-sky-300">
-                        {telemetry.jjMs}
+                  {/* Featured CH-02 Blood Pressure Estimation: SBP / DBP */}
+                  <div className="rounded-xl border border-sky-400/45 bg-gradient-to-b from-sky-950/55 to-[#050c16] px-2.5 py-2 shadow-[inset_0_0_16px_rgba(56,189,248,0.1)]">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-sky-300">
+                        {t.hero.metricBp}
                       </span>
-                      <span className="text-[10px] text-sky-400/70">ms</span>
+                      <span className="font-mono text-[9px] text-sky-400/80">mmHg</span>
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1.5 font-mono">
+                      <div className="rounded-lg border border-sky-500/25 bg-[#06101d] px-1.5 py-1">
+                        <div className="text-[8.5px] font-semibold tracking-wider text-sky-400/85">
+                          {t.hero.metricSbp}
+                        </div>
+                        <div className="mt-0.5 text-lg font-bold leading-none tabular-nums text-sky-200">
+                          {telemetry.sbp}
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-indigo-400/25 bg-[#06101d] px-1.5 py-1">
+                        <div className="text-[8.5px] font-semibold tracking-wider text-indigo-300/85">
+                          {t.hero.metricDbp}
+                        </div>
+                        <div className="mt-0.5 text-lg font-bold leading-none tabular-nums text-indigo-200">
+                          {telemetry.dbp}
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Signal Quality Index */}
-                  <div className="rounded-xl border border-amber-500/25 bg-[#050c16] p-2.5">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-amber-400/85">
-                      {t.hero.metricSqi}
-                    </span>
-                    <div className="mt-1 flex items-baseline gap-1 font-mono">
-                      <span className="text-xl font-bold tabular-nums text-amber-300">
-                        {telemetry.sqi}
-                      </span>
-                      <span className="text-[10px] text-amber-400/75">%</span>
+                  {/* Compact J-J Interval & SQI Dual Row */}
+                  <div className="grid grid-cols-2 gap-1.5 font-mono">
+                    <div className="rounded-xl border border-slate-700/80 bg-[#050c16] px-2 py-2">
+                      <div className="truncate text-[8.5px] uppercase tracking-wider text-slate-400">
+                        J-J INT
+                      </div>
+                      <div className="mt-0.5 flex items-baseline gap-0.5">
+                        <span className="text-sm font-bold tabular-nums text-slate-100">
+                          {telemetry.jjMs}
+                        </span>
+                        <span className="text-[8.5px] text-slate-400">ms</span>
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-amber-500/25 bg-[#050c16] px-2 py-2">
+                      <div className="truncate text-[8.5px] uppercase tracking-wider text-amber-400/85">
+                        SQI
+                      </div>
+                      <div className="mt-0.5 flex items-baseline gap-0.5">
+                        <span className="text-sm font-bold tabular-nums text-amber-300">
+                          {telemetry.sqi}
+                        </span>
+                        <span className="text-[8.5px] text-amber-400/75">%</span>
+                      </div>
                     </div>
                   </div>
 
                   {/* Verified Publications Counter */}
                   <a
                     href="#publications"
-                    className="rounded-xl border border-slate-700/80 bg-[#050c16] p-2.5 transition-colors hover:border-emerald-500/40"
+                    className="rounded-xl border border-slate-700/80 bg-[#050c16] px-2.5 py-2 transition-colors hover:border-emerald-500/40"
                   >
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <span className="font-mono text-[9.5px] uppercase tracking-wider text-slate-400">
                       {t.hero.metricPubs}
                     </span>
-                    <div className="mt-1 flex items-baseline justify-between font-mono">
-                      <span className="text-xl font-bold text-slate-100">{PUBLICATIONS.length}</span>
-                      <span className="text-[10px] text-amber-300">★ 2</span>
+                    <div className="mt-0.5 flex items-baseline justify-between font-mono">
+                      <span className="text-lg font-bold leading-none text-slate-100">
+                        {PUBLICATIONS.length}
+                      </span>
+                      <span className="text-[10px] font-semibold text-amber-300">★ 2</span>
                     </div>
                   </a>
                 </div>

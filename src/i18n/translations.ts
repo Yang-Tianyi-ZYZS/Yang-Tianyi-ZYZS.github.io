@@ -25,6 +25,9 @@ export interface UiDictionary {
     sweepSpeed: string;
     gainLabel: string;
     metricHr: string;
+    metricBp: string;
+    metricSbp: string;
+    metricDbp: string;
     metricJj: string;
     metricSqi: string;
     metricPubs: string;
@@ -122,7 +125,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
   zh: {
     metaTitle: '杨天羿 | 心冲击图（BCG）与生物医学工程',
     nav: {
-      monitor: '监护仪',
+      monitor: 'BCG',
       about: '简介',
       featured: '星标研究',
       publications: '论文',
@@ -144,6 +147,9 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sweepSpeed: '25 mm/s',
       gainLabel: '1.0 mV/div',
       metricHr: '心率 HR',
+      metricBp: '血压推算',
+      metricSbp: 'SBP',
+      metricDbp: 'DBP',
       metricJj: 'J-J 间期',
       metricSqi: '信号质量 SQI',
       metricPubs: '发表论文',
@@ -239,7 +245,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
   en: {
     metaTitle: 'Tianyi Yang | Ballistocardiogram & Biomedical Engineering',
     nav: {
-      monitor: 'Monitor',
+      monitor: 'BCG',
       about: 'About',
       featured: 'Featured',
       publications: 'Publications',
@@ -261,8 +267,11 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sweepSpeed: '25 mm/s',
       gainLabel: '1.0 mV/div',
       metricHr: 'HEART RATE',
-      metricJj: 'J-J INTERVAL',
-      metricSqi: 'SIGNAL SQI',
+      metricBp: 'BP ESTIMATION',
+      metricSbp: 'SBP',
+      metricDbp: 'DBP',
+      metricJj: 'J-J INT',
+      metricSqi: 'SQI',
       metricPubs: 'PUBLICATIONS',
       ctrlFreeze: 'Freeze',
       ctrlResume: 'Resume',
@@ -359,7 +368,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
   ja: {
     metaTitle: '楊 天羿 (YANG Tianyi) | 心弾動図（BCG）・生体医工学',
     nav: {
-      monitor: 'モニタ',
+      monitor: 'BCG',
       about: '概要',
       featured: '代表論文',
       publications: '論文一覧',
@@ -381,6 +390,9 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sweepSpeed: '25 mm/s',
       gainLabel: '1.0 mV/div',
       metricHr: '心拍数 HR',
+      metricBp: '血圧推定',
+      metricSbp: 'SBP',
+      metricDbp: 'DBP',
       metricJj: 'J-J 間隔',
       metricSqi: '信号品質 SQI',
       metricPubs: '発表論文',

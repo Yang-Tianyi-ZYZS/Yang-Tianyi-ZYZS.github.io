@@ -9,6 +9,8 @@ import {
 export interface TelemetrySnapshot {
   bpm: number;
   jjMs: number;
+  sbp: number;
+  dbp: number;
   sqi: number;
   beatCount: number;
 }
@@ -312,9 +314,14 @@ export function BcgMonitorCanvas({
           if (nowMs - st.lastTelemetryEmitMs > 320) {
             st.lastTelemetryEmitMs = nowMs;
             const sqi = Number((98.1 + 0.6 * Math.sin(st.simTime * 0.7)).toFixed(1));
+            // Physiologically synchronized beat-to-beat BP estimation (mmHg)
+            const sbp = Math.round(118.4 + 1.6 * Math.sin(st.simTime * 0.42));
+            const dbp = Math.round(76.1 + 1.1 * Math.cos(st.simTime * 0.37));
             p.onTelemetry?.({
               bpm,
               jjMs,
+              sbp,
+              dbp,
               sqi,
               beatCount: st.beatCount,
             });
@@ -524,6 +531,66 @@ export function BcgMonitorCanvas({
             ctx.restore();
           }
         }
+
+        // Subtle SBP (systolic peak) & DBP (end-diastolic trough) callout on CH-02 BP decomposition
+        if (splitDual) {
+          let bestSbp: { x: number; y: number; dist: number; beat: number } | null = null;
+          let bestDbp: { x: number; y: number; dist: number; beat: number } | null = null;
+
+          for (let x = Math.floor(cols * 0.34); x < cols - 30; x++) {
+            if (isHiddenByGap(x)) continue;
+            const s = st.samples[x];
+            const dSbp = Math.abs(s.phase - 0.44);
+            if (dSbp < 0.025) {
+              if (!bestSbp || s.beatIndex > bestSbp.beat || (s.beatIndex === bestSbp.beat && dSbp < bestSbp.dist)) {
+                bestSbp = { x, y: bpCenterY - s.bp * bpScaleY, dist: dSbp, beat: s.beatIndex };
+              }
+            }
+            const dDbp = Math.abs(s.phase - 0.08);
+            if (dDbp < 0.025) {
+              if (!bestDbp || s.beatIndex > bestDbp.beat || (s.beatIndex === bestDbp.beat && dDbp < bestDbp.dist)) {
+                bestDbp = { x, y: bpCenterY - s.bp * bpScaleY, dist: dDbp, beat: s.beatIndex };
+              }
+            }
+          }
+
+          if (bestSbp) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(bestSbp.x, bestSbp.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#38BDF8';
+            ctx.fill();
+            const pillY = Math.max(Math.round(h * 0.62) + 22, bestSbp.y - 14);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bestSbp.x - 15, pillY - 7, 30, 14, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#BAE6FD';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('SBP', bestSbp.x, pillY + 0.5);
+            ctx.restore();
+          }
+
+          if (bestDbp) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(bestDbp.x, bestDbp.y, 2.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#818CF8';
+            ctx.fill();
+            const dbpY = Math.min(h - 9, bestDbp.y + 12);
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = 'rgba(199, 210, 254, 0.92)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('DBP', bestDbp.x, dbpY);
+            ctx.restore();
+          }
+        }
       }
 
       // Glowing oscilloscope sweep cursor head
@@ -583,7 +650,7 @@ export function BcgMonitorCanvas({
     <div
       ref={containerRef}
       className={`relative w-full overflow-hidden rounded-xl border border-emerald-500/25 bg-[#050c16] shadow-[inset_0_0_28px_rgba(0,245,184,0.06)] ${
-        mode === 'desktop' ? 'h-[325px]' : 'h-[188px]'
+        mode === 'desktop' ? 'h-[325px]' : 'h-[166px]'
       }`}
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="Live Ballistocardiogram Monitor" />

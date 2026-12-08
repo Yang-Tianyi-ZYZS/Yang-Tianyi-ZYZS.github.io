@@ -20,6 +20,8 @@ export function MobileMonitorHero({ onOpenCv }: MobileMonitorHeroProps) {
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot>({
     bpm: 68,
     jjMs: 882,
+    sbp: 118,
+    dbp: 76,
     sqi: 98.4,
     beatCount: 0,
   });
@@ -107,25 +109,44 @@ export function MobileMonitorHero({ onOpenCv }: MobileMonitorHeroProps) {
             channelBpLabel={t.hero.channelBp}
           />
 
-          {/* Compact Single-Row Vital Pills */}
-          <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono">
-            <div className="rounded-lg border border-emerald-500/25 bg-[#050c16] px-2.5 py-1.5 text-center">
-              <div className="text-[9px] uppercase text-emerald-400/75">HR</div>
-              <div className="text-sm font-bold tabular-nums text-emerald-300">
-                {telemetry.bpm} <span className="text-[9px] font-normal">BPM</span>
+          {/* Compact 2-Row Telemetry Strip: Featured SBP/DBP + HR on top, J-J INT & SQI below */}
+          <div className="mt-2.5 flex flex-col gap-1.5 font-mono">
+            <div className="grid grid-cols-12 gap-2">
+              <div className="col-span-5 rounded-lg border border-emerald-500/25 bg-[#050c16] px-2.5 py-1.5">
+                <div className="text-[9px] uppercase text-emerald-400/80">HR</div>
+                <div className="mt-0.5 text-base font-bold leading-none tabular-nums text-emerald-300">
+                  {telemetry.bpm}{' '}
+                  <span className="text-[9px] font-normal text-emerald-400/75">BPM</span>
+                </div>
+              </div>
+              <div className="col-span-7 rounded-lg border border-sky-400/40 bg-gradient-to-r from-sky-950/50 to-[#050c16] px-2.5 py-1.5">
+                <div className="flex items-center justify-between text-[9px] text-sky-300">
+                  <span className="font-semibold">
+                    SBP / DBP · {t.hero.metricBp}
+                  </span>
+                </div>
+                <div className="mt-0.5 flex items-baseline gap-1 text-base font-bold leading-none tabular-nums">
+                  <span className="text-sky-200">{telemetry.sbp}</span>
+                  <span className="text-xs font-normal text-slate-500">/</span>
+                  <span className="text-indigo-200">{telemetry.dbp}</span>
+                  <span className="ml-0.5 text-[9px] font-normal text-sky-400/80">mmHg</span>
+                </div>
               </div>
             </div>
-            <div className="rounded-lg border border-sky-500/25 bg-[#050c16] px-2.5 py-1.5 text-center">
-              <div className="text-[9px] uppercase text-sky-400/75">J-J INT</div>
-              <div className="text-sm font-bold tabular-nums text-sky-300">
-                {telemetry.jjMs} <span className="text-[9px] font-normal">ms</span>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#050c16] px-2.5 py-1">
+                <span className="text-[9px] uppercase text-slate-400">J-J INT</span>
+                <span className="text-xs font-bold tabular-nums text-slate-200">
+                  {telemetry.jjMs} <span className="text-[9px] font-normal text-slate-400">ms</span>
+                </span>
               </div>
-            </div>
-            <div className="rounded-lg border border-amber-500/25 bg-[#050c16] px-2.5 py-1.5 text-center">
-              <div className="text-[9px] uppercase text-amber-400/80">SQI</div>
-              <div className="text-sm font-bold tabular-nums text-amber-300">
-                {telemetry.sqi}
-                <span className="text-[9px] font-normal">%</span>
+              <div className="flex items-center justify-between rounded-lg border border-amber-500/20 bg-[#050c16] px-2.5 py-1">
+                <span className="text-[9px] uppercase text-amber-400/80">SQI</span>
+                <span className="text-xs font-bold tabular-nums text-amber-300">
+                  {telemetry.sqi}
+                  <span className="text-[9px] font-normal text-amber-400/75">%</span>
+                </span>
               </div>
             </div>
           </div>
