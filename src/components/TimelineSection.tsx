@@ -92,33 +92,32 @@ export function TimelineSection() {
                         </span>
                       </div>
 
-                      {/* Institution Title */}
-                      <h3
-                        className={`text-lg font-bold tracking-tight ${
-                          isNankai
-                            ? 'text-amber-950 dark:text-amber-200'
-                            : 'text-slate-900 dark:text-slate-50'
-                        }`}
-                      >
-                        {pick(entry.institution)}
+                      {/* Institution, with role or school motto on the same line */}
+                      <h3 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                        <span
+                          className={`text-lg font-bold tracking-tight ${
+                            isNankai
+                              ? 'text-amber-950 dark:text-amber-200'
+                              : 'text-slate-900 dark:text-slate-50'
+                          }`}
+                        >
+                          {pick(entry.institution)}
+                        </span>
+                        {isNankai && entry.note ? (
+                          <span className="text-sm font-medium leading-snug text-amber-900 dark:text-amber-200/95">
+                            {pick(entry.note)}
+                          </span>
+                        ) : (
+                          <span className="text-sm font-semibold leading-snug text-slate-800 dark:text-slate-200">
+                            {pick(entry.role)}
+                          </span>
+                        )}
                       </h3>
-
-                      {/* Major + Degree / Role */}
-                      <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                        {pick(entry.role)}
-                      </p>
 
                       {/* Complete Official Faculty / School Name */}
                       {entry.department && (
                         <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                           {pick(entry.department)}
-                        </p>
-                      )}
-
-                      {/* Proud Milestone Note (strictly inside flex-1 column -> zero overlap!) */}
-                      {entry.note && (
-                        <p className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-200/95">
-                          {pick(entry.note)}
                         </p>
                       )}
                     </div>
