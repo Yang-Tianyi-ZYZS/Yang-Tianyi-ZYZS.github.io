@@ -45,6 +45,8 @@ export interface TimelineEntry {
   emblemAlt?: LocalizedText;
   highlight?: 'current' | 'nankai';
   badge?: LocalizedText;
+  /** Official school motto, shown beside the institution name. */
+  motto?: LocalizedText;
   note?: LocalizedText;
 }
 

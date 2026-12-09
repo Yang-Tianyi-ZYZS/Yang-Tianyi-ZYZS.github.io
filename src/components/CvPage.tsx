@@ -196,6 +196,7 @@ export function CvPage({ onBackHome }: CvPageProps) {
             <div className="mt-3 flex flex-col gap-3.5">
               {education.map((item) => {
                 const isNankai = item.highlight === 'nankai';
+                const motto = item.motto ?? item.note;
                 return (
                   <div
                     key={item.id}
@@ -208,11 +209,20 @@ export function CvPage({ onBackHome }: CvPageProps) {
                     <div>
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                         <span>{pick(item.institution)}</span>
-                        {isNankai && item.note ? (
-                          <span className="text-xs font-medium text-amber-900 dark:text-amber-200/95">
-                            {pick(item.note)}
+                        {motto && (
+                          <span
+                            className={`text-xs font-medium ${
+                              isNankai
+                                ? 'text-amber-900 dark:text-amber-200/95'
+                                : item.id.startsWith('seu')
+                                  ? 'text-[#1B5E32] dark:text-[#9DDBB0]'
+                                  : 'text-[#7E1B2D] dark:text-[#F0B4C0]'
+                            }`}
+                          >
+                            {pick(motto)}
                           </span>
-                        ) : (
+                        )}
+                        {!isNankai && (
                           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                             {pick(item.role)}
                           </span>
