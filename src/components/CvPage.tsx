@@ -206,17 +206,23 @@ export function CvPage({ onBackHome }: CvPageProps) {
                     }`}
                   >
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                         <span>{pick(item.institution)}</span>
+                        {isNankai && item.note ? (
+                          <span className="text-xs font-medium text-amber-900 dark:text-amber-200/95">
+                            {pick(item.note)}
+                          </span>
+                        ) : (
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                            {pick(item.role)}
+                          </span>
+                        )}
                         {isNankai && item.badge && (
                           <span className="cv-print-badge inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
                             <Award className="h-3 w-3" />
                             {pick(item.badge)}
                           </span>
                         )}
-                      </div>
-                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        {pick(item.role)}
                       </div>
                       {item.department && (
                         <div className="cv-print-muted mt-0.5 text-xs text-slate-500 dark:text-slate-400">
