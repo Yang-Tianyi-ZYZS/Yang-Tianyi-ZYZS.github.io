@@ -1,7 +1,7 @@
 /**
  * Real 250 Hz Denoised Ballistocardiogram (BCG) & K-Wave-Aligned BPWD Sampler.
  *
- * Uses the user's real denoised BCG recording (10.000 s @ 250 Hz, 11 annotated beats)
+ * Uses the user's real denoised BCG recording (10 contiguous beats @ 250 Hz, cropped loop)
  * with H-I-J-K-L fiducial markers only (M and N intentionally omitted).
  * The CH-02 BPWD (Blood Pressure Waveform Decomposition) curve's systolic peak
  * aligns strictly (0.000 ms offset) with each beat's BCG K-wave.
@@ -39,7 +39,7 @@ export interface RealSignalSample {
   bpwd: number; // Normalized [0, 1] -> 0 = DBP trough, 1 = SBP systolic peak (at K-wave)
   bpwdFwd: number;
   bpwdRef: number;
-  beatId: number; // Active beat id (1..11)
+  beatId: number; // Active beat id (1..10)
   globalBeatKey: number; // Unique monotonically increasing beat key across loops
   bpm: number;
   jjMs: number;

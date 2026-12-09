@@ -29,11 +29,11 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       en: 'Chiba, Japan',
       ja: '日本・千葉',
     },
-    emblem: '/emblems/chiba-emblem.png',
+    emblem: '/emblems/chiba-emblem.svg',
     emblemAlt: {
-      zh: '千叶大学校徽',
-      en: 'Chiba University emblem',
-      ja: '千葉大学校章',
+      zh: '千叶大学十角星标识（コミュニケーションマーク）',
+      en: 'Chiba University communication mark (decagonal star logo)',
+      ja: '千葉大学コミュニケーションマーク（十角星）',
     },
     highlight: 'current',
     badge: {
@@ -71,11 +71,11 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.tms.chiba-u.jp/~yu/#2',
-    emblem: '/emblems/chiba-emblem.png',
+    emblem: '/emblems/chiba-emblem.svg',
     emblemAlt: {
-      zh: '千叶大学校徽',
-      en: 'Chiba University emblem',
-      ja: '千葉大学校章',
+      zh: '千叶大学十角星标识（コミュニケーションマーク）',
+      en: 'Chiba University communication mark (decagonal star logo)',
+      ja: '千葉大学コミュニケーションマーク（十角星）',
     },
   },
   {
@@ -107,11 +107,11 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.se.chiba-u.jp/',
-    emblem: '/emblems/chiba-emblem.png',
+    emblem: '/emblems/chiba-emblem.svg',
     emblemAlt: {
-      zh: '千叶大学校徽',
-      en: 'Chiba University emblem',
-      ja: '千葉大学校章',
+      zh: '千叶大学十角星标识（コミュニケーションマーク）',
+      en: 'Chiba University communication mark (decagonal star logo)',
+      ja: '千葉大学コミュニケーションマーク（十角星）',
     },
   },
   {
@@ -204,6 +204,12 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       en: 'High School',
       ja: '高等学校',
     },
+    location: {
+      zh: '中国 · 天津',
+      en: 'Tianjin, China',
+      ja: '中国・天津',
+    },
+    url: 'https://www.tjnzx.cn/',
     emblem: '/emblems/nankai-emblem.png',
     emblemAlt: {
       zh: '南开中学校徽',

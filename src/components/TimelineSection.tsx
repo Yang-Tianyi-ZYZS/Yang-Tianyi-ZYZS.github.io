@@ -160,11 +160,6 @@ export function TimelineSection() {
                           )}
                         </div>
                       )}
-
-                      {/* Keep horizontal emblem alignment uniform on Nankai card which has no location/url */}
-                      {!entry.location && !entry.url && (
-                        <div className="hidden sm:block sm:w-32" aria-hidden="true" />
-                      )}
                     </div>
                   </div>
                 </article>
