@@ -383,26 +383,8 @@ export function BcgMonitorCanvas({
         4
       );
 
-      // CH-02: BPWD (Blood Pressure Waveform Decomposition — systolic peak strictly aligned to BCG K-wave)
+      // CH-02: composite BPWD only (forward/reflected dashed components are not drawn)
       if (splitDual) {
-        // Decomposed forward & reflected arterial waves (dashed)
-        strokeTrace(
-          (s) => bpBottomY - s.bpwdFwd * bpHeight,
-          'rgba(56, 189, 248, 0.3)',
-          1.1,
-          undefined,
-          0,
-          [3, 3]
-        );
-        strokeTrace(
-          (s) => bpBottomY - s.bpwdRef * bpHeight,
-          'rgba(167, 139, 250, 0.36)',
-          1.1,
-          undefined,
-          0,
-          [2, 3]
-        );
-        // Composite BPWD arterial blood pressure curve
         strokeTrace(
           (s) => bpBottomY - s.bpwd * bpHeight,
           '#38BDF8',

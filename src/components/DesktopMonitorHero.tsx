@@ -307,8 +307,6 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                     <span>{dualChannel ? t.hero.ctrlDualCh : t.hero.ctrlSingleCh}</span>
                   </button>
                 </div>
-
-                <span className="font-mono text-[10.5px] text-slate-400">{t.hero.bcgCaption}</span>
               </div>
             </div>
           </div>
