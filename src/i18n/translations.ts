@@ -256,7 +256,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       liveBadge: 'LIVE · TELEMETRY',
       pausedBadge: 'FROZEN',
       channelBcg: 'CH-01  BCG · BALLISTOCARDIOGRAM (250 Hz)',
-      channelBp: 'CH-02  BPWD · BLOOD PRESSURE DECOMP.',
+      channelBp: 'CH-02  BPWD · BLOOD PRESSURE WAVEFORM DECOMP.',
       sweepSpeed: '25 mm/s',
       gainLabel: '250 Hz',
       metricHr: 'HEART RATE',

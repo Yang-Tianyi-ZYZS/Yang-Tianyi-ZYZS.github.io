@@ -29,7 +29,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       en: 'Chiba, Japan',
       ja: '日本・千葉',
     },
-    emblem: '/emblems/chiba-emblem.svg',
+    emblem: '/emblems/chiba-emblem.png',
     emblemAlt: {
       zh: '千叶大学校徽',
       en: 'Chiba University emblem',
@@ -71,7 +71,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.tms.chiba-u.jp/~yu/#2',
-    emblem: '/emblems/chiba-emblem.svg',
+    emblem: '/emblems/chiba-emblem.png',
     emblemAlt: {
       zh: '千叶大学校徽',
       en: 'Chiba University emblem',
@@ -107,7 +107,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.se.chiba-u.jp/',
-    emblem: '/emblems/chiba-emblem.svg',
+    emblem: '/emblems/chiba-emblem.png',
     emblemAlt: {
       zh: '千叶大学校徽',
       en: 'Chiba University emblem',
