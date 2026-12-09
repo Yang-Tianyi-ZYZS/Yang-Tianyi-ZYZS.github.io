@@ -41,6 +41,8 @@ export interface TimelineEntry {
   role: LocalizedText;
   location?: LocalizedText;
   url?: string;
+  emblem?: string;
+  emblemAlt?: LocalizedText;
   highlight?: 'current' | 'nankai';
   badge?: LocalizedText;
   note?: LocalizedText;

@@ -10,6 +10,7 @@ import {
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';
 import type { Locale } from '../types';
+import { MonogramAvatar } from './MonogramAvatar';
 import { SocialGlyph } from './SocialIcons';
 
 interface CvPageProps {
@@ -89,22 +90,25 @@ export function CvPage({ onBackHome }: CvPageProps) {
       {/* Formal Printable Academic CV Document */}
       <main className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
         <div className="cv-print-sheet rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg sm:p-10 dark:border-slate-800 dark:bg-[#0b1320]">
-          {/* CV Header */}
+          {/* CV Header with Portrait Photo */}
           <div className="border-b border-slate-200 pb-6 dark:border-slate-800">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <span className="font-mono text-[11px] font-semibold tracking-widest text-emerald-600 dark:text-emerald-400">
-                  {t.cv.eyebrow}
-                </span>
-                <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                  {pick(PROFILE.name)}
-                </h1>
-                <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  {pick(PROFILE.affiliation)}
-                </p>
-                <p className="cv-print-muted mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  {pick(PROFILE.role)} · {pick(PROFILE.location)}
-                </p>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-4">
+                <MonogramAvatar size="cv" />
+                <div>
+                  <span className="font-mono text-[11px] font-semibold tracking-widest text-emerald-600 dark:text-emerald-400">
+                    {t.cv.eyebrow}
+                  </span>
+                  <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+                    {pick(PROFILE.name)}
+                  </h1>
+                  <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                    {pick(PROFILE.affiliation)}
+                  </p>
+                  <p className="cv-print-muted mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    {pick(PROFILE.role)} · {pick(PROFILE.location)}
+                  </p>
+                </div>
               </div>
 
               {/* Compact Contact & Academic Links */}
@@ -129,7 +133,7 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </p>
           </div>
 
-          {/* Research Focus */}
+          {/* Research Focus (ordered CH-01..CH-04: BCG -> Radar -> Dementia Care -> MREPT) */}
           <section className="cv-print-section mt-7">
             <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
               {t.cv.sectionResearch}
@@ -140,8 +144,13 @@ export function CvPage({ onBackHome }: CvPageProps) {
                   key={area.id}
                   className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 dark:border-slate-800 dark:bg-slate-900/50"
                 >
-                  <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                    {pick(area.title)}
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      {area.code}
+                    </span>
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                      {pick(area.title)}
+                    </div>
                   </div>
                   <p className="cv-print-muted mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {pick(area.summary)}
@@ -179,7 +188,7 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </div>
           </section>
 
-          {/* Education (including Nankai High School milestone) */}
+          {/* Education (with major prefixes, full official faculty names & Nankai High School) */}
           <section className="cv-print-section mt-7">
             <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
               {t.cv.sectionEducation}
@@ -206,10 +215,14 @@ export function CvPage({ onBackHome }: CvPageProps) {
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                         {pick(item.role)}
-                        {item.department ? ` · ${pick(item.department)}` : ''}
                       </div>
+                      {item.department && (
+                        <div className="cv-print-muted mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          {pick(item.department)}
+                        </div>
+                      )}
                     </div>
                     <div className="cv-print-muted shrink-0 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {pick(item.period)}
@@ -220,7 +233,7 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </div>
           </section>
 
-          {/* ORCID Starred Publications */}
+          {/* Featured / Starred Publications (no ORCID prefix) */}
           <section className="cv-print-section mt-7">
             <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-amber-700 dark:border-slate-800 dark:text-amber-300">
               {t.cv.sectionFeatured}
@@ -348,10 +361,10 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </ol>
           </section>
 
-          {/* Footer metadata */}
+          {/* Clean Footer (no ORCID data-source disclaimer) */}
           <div className="cv-print-muted mt-8 flex items-center justify-between border-t border-slate-200 pt-4 font-mono text-[11px] text-slate-400 dark:border-slate-800">
-            <span>ORCID: {PROFILE.orcidId}</span>
-            <span>{t.cv.lastSynced}</span>
+            <span>{t.cv.footerLine}</span>
+            <span>{PROFILE.email}</span>
           </div>
         </div>
       </main>

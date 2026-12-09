@@ -15,7 +15,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '千葉大学',
     },
     department: {
-      zh: '前沿医工学中心',
+      zh: '先端医工学中心',
       en: 'Center for Frontier Medical Engineering',
       ja: 'フロンティア医工学センター',
     },
@@ -28,6 +28,12 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       zh: '日本 · 千叶',
       en: 'Chiba, Japan',
       ja: '日本・千葉',
+    },
+    emblem: '/emblems/chiba-emblem.svg',
+    emblemAlt: {
+      zh: '千叶大学校徽',
+      en: 'Chiba University emblem',
+      ja: '千葉大学校章',
     },
     highlight: 'current',
     badge: {
@@ -50,14 +56,14 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '千葉大学',
     },
     department: {
-      zh: '医工学系',
-      en: 'Department of Medical Engineering',
-      ja: '医工学系',
+      zh: '大学院融合理工学府，基干工学，医工学系',
+      en: 'Graduate School of Science and Engineering, Division of Fundamental Engineering, Department of Medical Engineering',
+      ja: '大学院融合理工学府 基幹工学専攻 医工学コース',
     },
     role: {
-      zh: '工学博士（Ph.D. in Engineering）',
-      en: 'Ph.D. in Engineering',
-      ja: '博士（工学）',
+      zh: '医学工程 工学博士',
+      en: 'Medical Engineering (Ph.D.)',
+      ja: '医工学 博士（工学）',
     },
     location: {
       zh: '日本 · 千叶',
@@ -65,6 +71,12 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.tms.chiba-u.jp/~yu/#2',
+    emblem: '/emblems/chiba-emblem.svg',
+    emblemAlt: {
+      zh: '千叶大学校徽',
+      en: 'Chiba University emblem',
+      ja: '千葉大学校章',
+    },
   },
   {
     id: 'chiba-meng',
@@ -80,14 +92,14 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '千葉大学',
     },
     department: {
-      zh: '医工学系',
-      en: 'Department of Medical Engineering',
-      ja: '医工学系',
+      zh: '大学院融合理工学府，基干工学，医工学系',
+      en: 'Graduate School of Science and Engineering, Division of Fundamental Engineering, Department of Medical Engineering',
+      ja: '大学院融合理工学府 基幹工学専攻 医工学コース',
     },
     role: {
-      zh: '工学硕士（Master of Engineering）',
-      en: 'Master of Engineering',
-      ja: '修士（工学）',
+      zh: '医学工程 工学硕士',
+      en: 'Medical Engineering (M.Eng.)',
+      ja: '医工学 工学修士',
     },
     location: {
       zh: '日本 · 千叶',
@@ -95,14 +107,20 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.se.chiba-u.jp/',
+    emblem: '/emblems/chiba-emblem.svg',
+    emblemAlt: {
+      zh: '千叶大学校徽',
+      en: 'Chiba University emblem',
+      ja: '千葉大学校章',
+    },
   },
   {
-    id: 'seu-beng',
-    category: 'education',
+    id: 'seu-ra',
+    category: 'employment',
     period: {
-      zh: '2016.09 – 2020.09',
-      en: 'Sep 2016 – Sep 2020',
-      ja: '2016年9月 – 2020年9月',
+      zh: '2020.09 – 2021.01',
+      en: 'Sep 2020 – Jan 2021',
+      ja: '2020年9月 – 2021年1月',
     },
     institution: {
       zh: '东南大学',
@@ -111,13 +129,13 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     },
     department: {
       zh: '生物科学与医学工程学院',
-      en: 'School of Biological Science & Medical Engineering',
-      ja: '生物科学・医学工程学院',
+      en: 'School of Biological Science and Medical Engineering',
+      ja: '生物科学・医工学院',
     },
     role: {
-      zh: '工学学士（Bachelor of Engineering）',
-      en: 'Bachelor of Engineering',
-      ja: '学士（工学）',
+      zh: '研究助理',
+      en: 'Research Assistant',
+      ja: '研究補佐員',
     },
     location: {
       zh: '中国 · 南京',
@@ -125,6 +143,48 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '中国・南京',
     },
     url: 'https://bme.seu.edu.cn/main.htm',
+    emblem: '/emblems/seu-emblem.png',
+    emblemAlt: {
+      zh: '东南大学校徽',
+      en: 'Southeast University emblem',
+      ja: '東南大学校章',
+    },
+  },
+  {
+    id: 'seu-beng',
+    category: 'education',
+    period: {
+      zh: '2016.08 – 2020.06',
+      en: 'Aug 2016 – Jun 2020',
+      ja: '2016年8月 – 2020年6月',
+    },
+    institution: {
+      zh: '东南大学',
+      en: 'Southeast University',
+      ja: '東南大学',
+    },
+    department: {
+      zh: '生物科学与医学工程学院，医学电子方向',
+      en: 'School of Biological Science and Medical Engineering (Medical Electronics)',
+      ja: '生物科学・医工学院（医用電子分野）',
+    },
+    role: {
+      zh: '生物医学工程 工学学士',
+      en: 'Biomedical Engineering (B.Eng.)',
+      ja: '生体医工学 工学学士',
+    },
+    location: {
+      zh: '中国 · 南京',
+      en: 'Nanjing, China',
+      ja: '中国・南京',
+    },
+    url: 'https://bme.seu.edu.cn/main.htm',
+    emblem: '/emblems/seu-emblem.png',
+    emblemAlt: {
+      zh: '东南大学校徽',
+      en: 'Southeast University emblem',
+      ja: '東南大学校章',
+    },
   },
   {
     id: 'nankai-high-school',
@@ -143,6 +203,12 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       zh: '高中',
       en: 'High School',
       ja: '高等学校',
+    },
+    emblem: '/emblems/nankai-emblem.png',
+    emblemAlt: {
+      zh: '南开中学校徽',
+      en: 'Nankai High School emblem',
+      ja: '南開中学校章',
     },
     highlight: 'nankai',
     badge: {

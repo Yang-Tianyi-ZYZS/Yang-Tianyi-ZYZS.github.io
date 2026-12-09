@@ -5,7 +5,6 @@ import {
   ChevronUp,
   Copy,
   ExternalLink,
-  FileText,
   Search,
   Star,
 } from 'lucide-react';
@@ -25,8 +24,8 @@ type FilterKey =
   | 'conference'
   | 'bcg'
   | 'radar'
-  | 'mrept'
-  | 'digital-health';
+  | 'digital-health'
+  | 'mrept';
 
 export function PublicationsSection() {
   const { t, pick } = useLocale();
@@ -69,14 +68,14 @@ export function PublicationsSection() {
         count: PUBLICATIONS.filter((p) => p.topic === 'radar').length,
       },
       {
-        key: 'mrept',
-        label: t.publications.topicMrept,
-        count: PUBLICATIONS.filter((p) => p.topic === 'mrept').length,
-      },
-      {
         key: 'digital-health',
         label: t.publications.topicDigitalHealth,
         count: PUBLICATIONS.filter((p) => p.topic === 'digital-health').length,
+      },
+      {
+        key: 'mrept',
+        label: t.publications.topicMrept,
+        count: PUBLICATIONS.filter((p) => p.topic === 'mrept').length,
       },
     ],
     [t]
@@ -92,8 +91,8 @@ export function PublicationsSection() {
       if (
         (activeFilter === 'bcg' ||
           activeFilter === 'radar' ||
-          activeFilter === 'mrept' ||
-          activeFilter === 'digital-health') &&
+          activeFilter === 'digital-health' ||
+          activeFilter === 'mrept') &&
         pub.topic !== activeFilter
       ) {
         return false;
@@ -153,7 +152,7 @@ export function PublicationsSection() {
           </div>
         </div>
 
-        {/* Filter Bar: Horizontal swipeable pill scroller on Mobile, clean wrapping bar on Desktop */}
+        {/* Filter Bar */}
         <div className="mb-6 flex items-center justify-between gap-4">
           <div
             className="no-scrollbar -mx-4 flex flex-1 items-center gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0"
@@ -207,14 +206,15 @@ export function PublicationsSection() {
               const bibtex = generateBibtex(pub);
               const isOpen = openBibtexId === pub.id;
               const isCopied = copiedId === pub.id;
+              const paperHref = pub.oaUrl ?? `https://doi.org/${pub.doi}`;
 
               return (
                 <article
                   key={pub.id}
                   className={`rounded-2xl border p-4 transition-colors lg:p-5 ${
                     pub.featuredRank !== null
-                      ? 'border-amber-500/35 bg-white dark:border-amber-400/30 dark:bg-slate-900/85'
-                      : 'border-slate-200/90 bg-white/95 hover:border-slate-300 dark:border-slate-800/90 dark:bg-slate-900/65 dark:hover:border-slate-700'
+                      ? 'border-amber-500/35 bg-white hover:border-amber-400/60 dark:border-amber-400/30 dark:bg-slate-900/85'
+                      : 'border-slate-200/90 bg-white/95 hover:border-emerald-500/40 dark:border-slate-800/90 dark:bg-slate-900/65 dark:hover:border-emerald-400/35'
                   }`}
                 >
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
@@ -239,7 +239,7 @@ export function PublicationsSection() {
                         {pub.featuredRank !== null && (
                           <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">
                             <Star className="h-3 w-3 fill-current" />
-                            ORCID #{pub.featuredRank}
+                            {t.publications.starShort} #{pub.featuredRank}
                           </span>
                         )}
                         {pub.isFirstAuthor && (
@@ -249,10 +249,10 @@ export function PublicationsSection() {
                         )}
                       </div>
 
-                      {/* Title */}
+                      {/* Title clicks directly to full paper */}
                       <h3 className="text-sm font-bold leading-snug text-slate-900 lg:text-base dark:text-slate-100">
                         <a
-                          href={`https://doi.org/${pub.doi}`}
+                          href={paperHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-300"
@@ -294,68 +294,34 @@ export function PublicationsSection() {
                       </p>
                     </div>
 
-                    {/* Right / Bottom Action Controls */}
-                    <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-end">
-                      <div className="flex items-center gap-1.5">
-                        <a
-                          href={`https://doi.org/${pub.doi}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-500/50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/50 dark:hover:text-emerald-300"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <span>{t.publications.doiLink}</span>
-                        </a>
-
-                        {pub.oaUrl && (
-                          <a
-                            href={pub.oaUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
-                          >
-                            <FileText className="h-3.5 w-3.5" />
-                            <span>{t.publications.oaLink}</span>
-                          </a>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => setOpenBibtexId(isOpen ? null : pub.id)}
-                          className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-sky-500/50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
-                        >
-                          <span>{isOpen ? t.publications.hideBibtex : t.publications.showBibtex}</span>
-                          {isOpen ? (
-                            <ChevronUp className="h-3.5 w-3.5" />
-                          ) : (
-                            <ChevronDown className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      </div>
+                    {/* Streamlined Action Buttons: ONLY DOI + BibTeX */}
+                    <div className="flex shrink-0 items-center gap-2 lg:self-start">
+                      <a
+                        href={`https://doi.org/${pub.doi}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-emerald-500/50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-400/50 dark:hover:text-emerald-300"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>{t.publications.doiLink}</span>
+                      </a>
 
                       <button
                         type="button"
-                        onClick={() => handleCopyBibtex(pub.id, bibtex)}
-                        className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-transparent px-2.5 py-1 font-mono text-[11px] font-medium text-slate-500 transition-colors hover:border-emerald-500/40 hover:text-emerald-600 dark:border-slate-800 dark:text-slate-400 dark:hover:text-emerald-300"
+                        onClick={() => setOpenBibtexId(isOpen ? null : pub.id)}
+                        className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-sky-500/50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
                       >
-                        {isCopied ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-500" />
-                            <span className="text-emerald-600 dark:text-emerald-300">
-                              {t.publications.copied}
-                            </span>
-                          </>
+                        <span>{isOpen ? t.publications.hideBibtex : t.publications.showBibtex}</span>
+                        {isOpen ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            <span>{t.publications.copyBibtex}</span>
-                          </>
+                          <ChevronDown className="h-3.5 w-3.5" />
                         )}
                       </button>
                     </div>
                   </div>
 
-                  {/* Expandable BibTeX Drawer */}
+                  {/* Expandable BibTeX Drawer with 1-click Copy */}
                   {isOpen && (
                     <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 p-3 dark:border-slate-700/80">
                       <div className="mb-2 flex items-center justify-between">
@@ -365,7 +331,7 @@ export function PublicationsSection() {
                         <button
                           type="button"
                           onClick={() => handleCopyBibtex(pub.id, bibtex)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10.5px] text-slate-200 hover:border-emerald-400/50 hover:text-emerald-300"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[10.5px] text-slate-200 hover:border-emerald-400/50 hover:text-emerald-300"
                         >
                           {isCopied ? (
                             <>

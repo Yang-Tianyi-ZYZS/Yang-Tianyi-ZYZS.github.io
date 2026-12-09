@@ -19,7 +19,6 @@ export interface UiDictionary {
   hero: {
     liveBadge: string;
     pausedBadge: string;
-    staticBadge: string;
     channelBcg: string;
     channelBp: string;
     sweepSpeed: string;
@@ -42,7 +41,6 @@ export interface UiDictionary {
     ctaCv: string;
     ctaPublications: string;
     bcgCaption: string;
-    reducedMotionHint: string;
   };
   about: {
     eyebrow: string;
@@ -54,10 +52,9 @@ export interface UiDictionary {
     eyebrow: string;
     title: string;
     subtitle: string;
-    orcidStarBadge: string;
+    starBadge: string;
     firstAuthorBadge: string;
     viewDoi: string;
-    openAccess: string;
     copyBibtex: string;
     copiedBibtex: string;
   };
@@ -73,8 +70,8 @@ export interface UiDictionary {
     filterConference: string;
     topicBcg: string;
     topicRadar: string;
-    topicMrept: string;
     topicDigitalHealth: string;
+    topicMrept: string;
     typeJournal: string;
     typeConference: string;
     countSuffix: string;
@@ -84,7 +81,7 @@ export interface UiDictionary {
     copyBibtex: string;
     copied: string;
     doiLink: string;
-    oaLink: string;
+    starShort: string;
   };
   timeline: {
     eyebrow: string;
@@ -117,7 +114,7 @@ export interface UiDictionary {
     sectionJournals: string;
     sectionConferences: string;
     sectionLinks: string;
-    lastSynced: string;
+    footerLine: string;
   };
 }
 
@@ -127,7 +124,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     nav: {
       monitor: 'BCG',
       about: '简介',
-      featured: '星标研究',
+      featured: '星标代表作',
       publications: '论文',
       timeline: '履历',
       contact: '联系',
@@ -141,11 +138,10 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     hero: {
       liveBadge: 'LIVE · 实时监测',
       pausedBadge: 'FROZEN · 已冻结',
-      staticBadge: 'STATIC · 静态视图',
-      channelBcg: 'CH-01  BCG · 心冲击图',
-      channelBp: 'CH-02  BP DECOMP · 血压波形分解',
+      channelBcg: 'CH-01  BCG · 心冲击图 (250 Hz)',
+      channelBp: 'CH-02  BPWD · 血压波形分解',
       sweepSpeed: '25 mm/s',
-      gainLabel: '1.0 mV/div',
+      gainLabel: '250 Hz',
       metricHr: '心率 HR',
       metricBp: '血压推算',
       metricSbp: 'SBP',
@@ -160,11 +156,10 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       ctrlMarkersOff: 'H-I-J-K-L 标注',
       ctrlDualCh: '双通道 HUD',
       ctrlSingleCh: '单通道 BCG',
-      ctaFeatured: '浏览星标研究',
+      ctaFeatured: '浏览星标代表作',
       ctaCv: '查看独立简历 CV',
       ctaPublications: '全部论文',
-      bcgCaption: '生理级 G-H-I-J-K-L-M-N 心冲击图合成波形 · 实时 J 峰同步',
-      reducedMotionHint: '已遵循系统减弱动态偏好，展示静态高精 BCG 波形',
+      bcgCaption: '实测 250 Hz 去噪 BCG（H-I-J-K-L）· BPWD 收缩峰同步对齐 K 波',
     },
     about: {
       eyebrow: '01 / PROFILE & RESEARCH',
@@ -173,20 +168,19 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       focusTitle: '核心研究通道',
     },
     featured: {
-      eyebrow: '02 / ORCID STARRED RESEARCH',
-      title: 'ORCID 星标代表作',
-      subtitle: '直接同步自 ORCID 星标置顶成果，聚焦心冲击图（BCG）机理与特征提取核心工作',
-      orcidStarBadge: 'ORCID 星标代表作',
+      eyebrow: '02 / FEATURED RESEARCH',
+      title: '星标代表作',
+      subtitle: '聚焦心冲击图（BCG）生物力学机理、特征提取与无创血压波形分解的第一作者核心成果',
+      starBadge: '星标代表作',
       firstAuthorBadge: '第一作者',
-      viewDoi: '查看 DOI',
-      openAccess: '开放获取',
+      viewDoi: 'DOI',
       copyBibtex: '复制 BibTeX',
       copiedBibtex: '已复制 BibTeX',
     },
     publications: {
       eyebrow: '03 / FULL PUBLICATIONS',
       title: '完整学术论文',
-      subtitle: '共收录 11 篇经 ORCID 与 DOI 交叉核验的期刊与国际会议论文',
+      subtitle: '共收录 11 篇同行评审期刊与国际学术会议论文，点击标题即可直达原文',
       searchPlaceholder: '搜索标题、作者、期刊或关键词...',
       filterAll: '全部',
       filterFeatured: '星标',
@@ -195,18 +189,18 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       filterConference: '会议',
       topicBcg: 'BCG',
       topicRadar: '毫米波雷达',
+      topicDigitalHealth: '老年认知',
       topicMrept: 'MREPT',
-      topicDigitalHealth: '数字健康',
       typeJournal: '期刊论文',
       typeConference: '会议论文',
       countSuffix: '篇结果',
       emptyState: '没有找到匹配的论文，请尝试调整筛选条件。',
       showBibtex: 'BibTeX',
       hideBibtex: '收起 BibTeX',
-      copyBibtex: '复制引用',
+      copyBibtex: '复制 BibTeX',
       copied: '已复制',
       doiLink: 'DOI',
-      oaLink: '原文链接',
+      starShort: '星标',
     },
     timeline: {
       eyebrow: '04 / ACADEMIC JOURNEY',
@@ -224,7 +218,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       emailCopied: '邮箱已复制',
       sendEmail: '发送邮件',
       viewCv: '打开独立简历页',
-      footerNote: '数据源自 ORCID (0000-0002-0711-919X) · 心冲击图监护主题学术主页',
+      footerNote: '心冲击图（BCG）与日常心血管监护 · 个人学术主页',
     },
     cv: {
       eyebrow: 'CURRICULUM VITAE',
@@ -235,11 +229,11 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sectionEmployment: '工作经历',
       sectionEducation: '教育背景',
       sectionResearch: '研究方向',
-      sectionFeatured: 'ORCID 星标代表作',
+      sectionFeatured: '星标代表作',
       sectionJournals: '同行评审期刊论文',
       sectionConferences: '国际学术会议论文',
       sectionLinks: '学术平台与联系',
-      lastSynced: 'ORCID 数据核验日期：2026-12',
+      footerLine: '杨天羿 · 个人学术简历',
     },
   },
   en: {
@@ -261,11 +255,10 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     hero: {
       liveBadge: 'LIVE · TELEMETRY',
       pausedBadge: 'FROZEN',
-      staticBadge: 'STATIC TRACE',
-      channelBcg: 'CH-01  BCG · BALLISTOCARDIOGRAM',
-      channelBp: 'CH-02  BP DECOMP · HEMODYNAMIC',
+      channelBcg: 'CH-01  BCG · BALLISTOCARDIOGRAM (250 Hz)',
+      channelBp: 'CH-02  BPWD · BLOOD PRESSURE DECOMP.',
       sweepSpeed: '25 mm/s',
-      gainLabel: '1.0 mV/div',
+      gainLabel: '250 Hz',
       metricHr: 'HEART RATE',
       metricBp: 'BP ESTIMATION',
       metricSbp: 'SBP',
@@ -280,11 +273,10 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       ctrlMarkersOff: 'H-I-J-K-L Markers',
       ctrlDualCh: 'Dual CH',
       ctrlSingleCh: 'Single CH',
-      ctaFeatured: 'Featured Research',
+      ctaFeatured: 'Featured Publications',
       ctaCv: 'Standalone CV',
       ctaPublications: 'All Papers',
-      bcgCaption: 'Physiological G-H-I-J-K-L-M-N Ballistocardiogram synthesis · live J-peak sync',
-      reducedMotionHint: 'Reduced-motion preference detected — rendering static high-precision BCG trace',
+      bcgCaption: 'Real 250 Hz denoised BCG (H-I-J-K-L) · BPWD systolic peak aligned to K-wave',
     },
     about: {
       eyebrow: '01 / PROFILE & RESEARCH',
@@ -294,21 +286,20 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       focusTitle: 'Research Channels',
     },
     featured: {
-      eyebrow: '02 / ORCID STARRED RESEARCH',
-      title: 'Featured Research',
+      eyebrow: '02 / FEATURED RESEARCH',
+      title: 'Featured Publications',
       subtitle:
-        'Highlighted directly from ORCID starred works — core first-author contributions on Ballistocardiogram mechanisms and feature extraction',
-      orcidStarBadge: 'ORCID Featured',
+        'Core first-author contributions on Ballistocardiogram mechanisms, feature extraction, and blood pressure waveform decomposition',
+      starBadge: 'Featured',
       firstAuthorBadge: 'First Author',
       viewDoi: 'DOI',
-      openAccess: 'Open Access',
       copyBibtex: 'Copy BibTeX',
       copiedBibtex: 'BibTeX Copied',
     },
     publications: {
       eyebrow: '03 / FULL PUBLICATIONS',
       title: 'Full Publications',
-      subtitle: '11 peer-reviewed journal articles and international conference papers verified via ORCID & DOI',
+      subtitle: '11 peer-reviewed journal articles and international conference papers — click any title to open the paper',
       searchPlaceholder: 'Filter by title, author, venue, or keyword...',
       filterAll: 'All',
       filterFeatured: 'Starred',
@@ -317,18 +308,18 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       filterConference: 'Conference',
       topicBcg: 'BCG',
       topicRadar: 'mmWave Radar',
+      topicDigitalHealth: 'Dementia Care',
       topicMrept: 'MREPT',
-      topicDigitalHealth: 'Digital Health',
       typeJournal: 'Journal',
       typeConference: 'Conference',
       countSuffix: 'works',
       emptyState: 'No matching publications found. Try clearing your filter or search query.',
       showBibtex: 'BibTeX',
       hideBibtex: 'Hide BibTeX',
-      copyBibtex: 'Copy',
+      copyBibtex: 'Copy BibTeX',
       copied: 'Copied',
       doiLink: 'DOI',
-      oaLink: 'Full Text',
+      starShort: 'Featured',
     },
     timeline: {
       eyebrow: '04 / ACADEMIC JOURNEY',
@@ -347,7 +338,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       emailCopied: 'Email Copied',
       sendEmail: 'Email Me',
       viewCv: 'Open Standalone CV',
-      footerNote: 'Verified via ORCID (0000-0002-0711-919X) · Biomedical Telemetry Academic Homepage',
+      footerNote: 'Ballistocardiogram & Everyday Cardiovascular Monitoring · Academic Homepage',
     },
     cv: {
       eyebrow: 'CURRICULUM VITAE',
@@ -358,11 +349,11 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sectionEmployment: 'Employment',
       sectionEducation: 'Education',
       sectionResearch: 'Research Focus',
-      sectionFeatured: 'ORCID Starred Publications',
+      sectionFeatured: 'Featured Publications',
       sectionJournals: 'Peer-Reviewed Journal Articles',
       sectionConferences: 'International Conference Proceedings',
       sectionLinks: 'Academic Profiles & Contact',
-      lastSynced: 'ORCID verified: Dec 2026',
+      footerLine: 'Tianyi Yang · Curriculum Vitae',
     },
   },
   ja: {
@@ -370,7 +361,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     nav: {
       monitor: 'BCG',
       about: '概要',
-      featured: '代表論文',
+      featured: '主要論文',
       publications: '論文一覧',
       timeline: '経歴',
       contact: '連絡先',
@@ -384,11 +375,10 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     hero: {
       liveBadge: 'LIVE · 計測中',
       pausedBadge: 'FROZEN · 一時停止',
-      staticBadge: 'STATIC · 静止表示',
-      channelBcg: 'CH-01  BCG · 心弾動図',
-      channelBp: 'CH-02  BP DECOMP · 血圧波形分解',
+      channelBcg: 'CH-01  BCG · 心弾動図 (250 Hz)',
+      channelBp: 'CH-02  BPWD · 血圧波形分解',
       sweepSpeed: '25 mm/s',
-      gainLabel: '1.0 mV/div',
+      gainLabel: '250 Hz',
       metricHr: '心拍数 HR',
       metricBp: '血圧推定',
       metricSbp: 'SBP',
@@ -403,11 +393,10 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       ctrlMarkersOff: 'H-I-J-K-L 標示',
       ctrlDualCh: '2ch HUD',
       ctrlSingleCh: '1ch BCG',
-      ctaFeatured: '代表研究を見る',
+      ctaFeatured: '主要論文を見る',
       ctaCv: '履歴書 CV ページ',
       ctaPublications: '論文一覧',
-      bcgCaption: '生理モデルに基づく G-H-I-J-K-L-M-N 心弾動図波形・J波同期モニタリング',
-      reducedMotionHint: '視覚効果の低減設定に基づき、静止BCG波形を表示しています',
+      bcgCaption: '実測 250 Hz デノイズ BCG（H-I-J-K-L）・BPWD 収縮期ピークは K 波と同期',
     },
     about: {
       eyebrow: '01 / PROFILE & RESEARCH',
@@ -416,40 +405,39 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       focusTitle: '主な研究チャネル',
     },
     featured: {
-      eyebrow: '02 / ORCID STARRED RESEARCH',
-      title: 'ORCID 代表論文',
-      subtitle: 'ORCID にてハイライト登録された筆頭著者による心弾動図（BCG）中核研究',
-      orcidStarBadge: 'ORCID 代表論文',
+      eyebrow: '02 / FEATURED RESEARCH',
+      title: '主要論文',
+      subtitle: '筆頭著者による心弾動図（BCG）メカニズム・特徴抽出・血圧波形分解（BPWD）の中核研究',
+      starBadge: '主要論文',
       firstAuthorBadge: '筆頭著者',
-      viewDoi: 'DOI を見る',
-      openAccess: 'オープンアクセス',
+      viewDoi: 'DOI',
       copyBibtex: 'BibTeX をコピー',
       copiedBibtex: 'コピーしました',
     },
     publications: {
       eyebrow: '03 / FULL PUBLICATIONS',
       title: '学術論文一覧',
-      subtitle: 'ORCID および DOI により照合済みの学術論文・国際会議論文 全 11 編',
+      subtitle: '査読付き学術誌および国際会議論文 全 11 編（タイトルから論文ページへ移動できます）',
       searchPlaceholder: 'タイトル・著者・論文誌・キーワードで検索...',
       filterAll: 'すべて',
-      filterFeatured: '代表論文',
+      filterFeatured: '主要論文',
       filterFirstAuthor: '筆頭著者',
       filterJournal: '学術誌',
       filterConference: '国際会議',
       topicBcg: 'BCG',
       topicRadar: 'ミリ波レーダ',
+      topicDigitalHealth: '認知症ケア',
       topicMrept: 'MREPT',
-      topicDigitalHealth: 'デジタルヘルス',
       typeJournal: '学術誌論文',
       typeConference: '国際会議',
       countSuffix: '件',
       emptyState: '条件に一致する論文が見つかりませんでした。',
       showBibtex: 'BibTeX',
       hideBibtex: '閉じる',
-      copyBibtex: 'コピー',
+      copyBibtex: 'BibTeX をコピー',
       copied: 'コピー済',
       doiLink: 'DOI',
-      oaLink: '論文ページ',
+      starShort: '主要',
     },
     timeline: {
       eyebrow: '04 / ACADEMIC JOURNEY',
@@ -468,7 +456,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       emailCopied: 'コピーしました',
       sendEmail: 'メールを送る',
       viewCv: '履歴書 CV ページを開く',
-      footerNote: 'ORCID (0000-0002-0711-919X) 照合済み・生体医工学アカデミックホームページ',
+      footerNote: '心弾動図（BCG）・日常心血管モニタリング研究ホームページ',
     },
     cv: {
       eyebrow: 'CURRICULUM VITAE',
@@ -479,11 +467,11 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sectionEmployment: '職歴',
       sectionEducation: '学歴',
       sectionResearch: '研究領域',
-      sectionFeatured: 'ORCID 代表論文',
+      sectionFeatured: '主要論文',
       sectionJournals: '査読付き学術誌論文',
       sectionConferences: '国際会議プロシーディングス',
       sectionLinks: '学術リンク・連絡先',
-      lastSynced: 'ORCID 照合済：2026年12月',
+      footerLine: '楊 天羿 (YANG Tianyi) · 学術履歴書',
     },
   },
 };

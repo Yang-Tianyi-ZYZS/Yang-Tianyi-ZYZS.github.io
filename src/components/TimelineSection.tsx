@@ -36,7 +36,7 @@ export function TimelineSection() {
               return (
                 <article
                   key={entry.id}
-                  className={`relative rounded-2xl border p-5 transition-all ${
+                  className={`group relative rounded-2xl border p-5 transition-all ${
                     isNankai
                       ? 'border-amber-500/50 bg-gradient-to-br from-amber-50/90 via-white to-violet-50/70 shadow-md shadow-amber-500/10 dark:border-amber-400/45 dark:from-amber-950/35 dark:via-[#111728] dark:to-violet-950/35'
                       : isCurrent
@@ -44,9 +44,9 @@ export function TimelineSection() {
                         : 'border-slate-200/90 bg-white/95 dark:border-slate-800/90 dark:bg-slate-900/65'
                   }`}
                 >
-                  {/* Timeline Node Dot */}
+                  {/* Timeline Node Dot (kept outside clipped emblem wrapper so it aligns cleanly on spine) */}
                   <span
-                    className={`absolute -left-[22px] top-6 flex h-4 w-4 items-center justify-center rounded-full border-2 lg:-left-[32px] ${
+                    className={`absolute -left-[22px] top-6 z-10 flex h-4 w-4 items-center justify-center rounded-full border-2 lg:-left-[32px] ${
                       isNankai
                         ? 'border-amber-400 bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.7)]'
                         : isCurrent
@@ -56,8 +56,23 @@ export function TimelineSection() {
                     aria-hidden="true"
                   />
 
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
+                  {/* Subtle Semi-Transparent Official School Emblem Watermark on Right Side */}
+                  {entry.emblem && (
+                    <div
+                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+                      aria-hidden="true"
+                    >
+                      <img
+                        src={entry.emblem}
+                        alt=""
+                        loading="lazy"
+                        className="absolute -right-2 top-1/2 h-20 w-20 -translate-y-1/2 select-none object-contain opacity-[0.2] transition-opacity duration-300 group-hover:opacity-[0.34] sm:right-5 sm:h-24 sm:w-24 lg:right-36 lg:h-28 lg:w-28 dark:opacity-[0.3] dark:group-hover:opacity-[0.44]"
+                      />
+                    </div>
+                  )}
+
+                  <div className="relative z-10 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 pr-16 sm:pr-28 lg:pr-44">
                       {/* Category & Special Milestone Badge */}
                       <div className="mb-1.5 flex flex-wrap items-center gap-2">
                         <span
@@ -101,19 +116,21 @@ export function TimelineSection() {
                         {pick(entry.institution)}
                       </h3>
 
-                      {/* Role & Department */}
+                      {/* Major + Degree / Role */}
                       <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
                         {pick(entry.role)}
                       </p>
+
+                      {/* Complete Official Faculty / School Name */}
                       {entry.department && (
-                        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                           {pick(entry.department)}
                         </p>
                       )}
                     </div>
 
-                    {/* Optional Location & External Link */}
-                    <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
+                    {/* Right Meta Column: Location & External Link */}
+                    <div className="relative z-10 flex shrink-0 flex-wrap items-center gap-3 sm:flex-col sm:items-end">
                       {entry.location && (
                         <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 dark:text-slate-400">
                           <MapPin className="h-3.5 w-3.5" />
@@ -134,9 +151,9 @@ export function TimelineSection() {
                     </div>
                   </div>
 
-                  {/* Special proud milestone note (e.g., Nankai High School motto) */}
+                  {/* Special proud milestone note */}
                   {entry.note && (
-                    <p className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-200/95">
+                    <p className="relative z-10 mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900 sm:mr-28 lg:mr-44 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-200/95">
                       {pick(entry.note)}
                     </p>
                   )}

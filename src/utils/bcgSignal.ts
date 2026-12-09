@@ -1,128 +1,88 @@
 /**
- * Physiological Ballistocardiogram (BCG) & Blood Pressure Decomposition Synthesizer.
+ * Real 250 Hz Denoised Ballistocardiogram (BCG) & K-Wave-Aligned BPWD Sampler.
  *
- * Models the canonical longitudinal head-foot BCG waveform complex (G-H-I-J-K-L-M-N)
- * using calibrated Gaussian wavelets with subtle respiratory baseline modulation
- * and realistic beat-to-beat heart rate variability (HRV).
+ * Uses the user's real denoised BCG recording (10.000 s @ 250 Hz, 11 annotated beats)
+ * with H-I-J-K-L fiducial markers only (M and N intentionally omitted).
+ * The CH-02 BPWD (Blood Pressure Waveform Decomposition) curve's systolic peak
+ * aligns strictly (0.000 ms offset) with each beat's BCG K-wave.
  */
 
-export interface BcgWaveMarker {
-  label: 'H' | 'I' | 'J' | 'K' | 'L';
-  phase: number; // Normalized position within a single cardiac cycle [0, 1)
-  polarity: 1 | -1;
+import {
+  BCG_DURATION_SEC,
+  BCG_SAMPLE_COUNT,
+  BCG_SAMPLE_RATE,
+  BPWD_COMPOSITE,
+  BPWD_FORWARD,
+  BPWD_REFLECTED,
+  REAL_BCG_BEATS,
+  REAL_BCG_SAMPLES,
+  type RealBcgBeat,
+} from '../data/realBcgData';
+
+export type FiducialLabel = 'H' | 'I' | 'J' | 'K' | 'L';
+
+export const FIDUCIAL_LABELS: FiducialLabel[] = ['H', 'I', 'J', 'K', 'L'];
+
+function samplePeriodicArray(arr: number[], samplePos: number): number {
+  const n = arr.length;
+  const wrapped = ((samplePos % n) + n) % n;
+  const i0 = Math.floor(wrapped);
+  const i1 = (i0 + 1) % n;
+  const frac = wrapped - i0;
+  return arr[i0] * (1 - frac) + arr[i1] * frac;
 }
 
-interface Wavelet {
-  mu: number;
-  amp: number;
-  sigma: number;
-}
-
-// Calibrated G-H-I-J-K-L-M-N complex morphology (normalized cardiac phase 0..1)
-const BCG_WAVELETS: Wavelet[] = [
-  { mu: 0.145, amp: -0.09, sigma: 0.017 }, // G: pre-systolic small dip
-  { mu: 0.21, amp: 0.34, sigma: 0.021 }, // H: headward systolic onset
-  { mu: 0.275, amp: -0.52, sigma: 0.02 }, // I: footward recoil valley
-  { mu: 0.348, amp: 1.08, sigma: 0.023 }, // J: dominant headward systolic peak
-  { mu: 0.425, amp: -0.78, sigma: 0.024 }, // K: deep footward deceleration trough
-  { mu: 0.505, amp: 0.42, sigma: 0.026 }, // L: diastolic secondary upward wave
-  { mu: 0.59, amp: -0.19, sigma: 0.028 }, // M: smaller diastolic dip
-  { mu: 0.675, amp: 0.14, sigma: 0.032 }, // N: late diastolic rebound
-];
-
-export const BCG_MARKERS: BcgWaveMarker[] = [
-  { label: 'H', phase: 0.21, polarity: 1 },
-  { label: 'I', phase: 0.275, polarity: -1 },
-  { label: 'J', phase: 0.348, polarity: 1 },
-  { label: 'K', phase: 0.425, polarity: -1 },
-  { label: 'L', phase: 0.505, polarity: 1 },
-];
-
-function gaussian(x: number, mu: number, sigma: number): number {
-  const z = (x - mu) / sigma;
-  return Math.exp(-0.5 * z * z);
-}
-
-/**
- * Evaluate continuous cardiac phase and beat index at wall-clock time `tSec`.
- * Incorporates subtle sinusoidal HRV (~66-70 BPM, ~0.88s J-J interval).
- */
-export function evaluateCardiacPhase(tSec: number): {
-  phase: number;
-  beatIndex: number;
+export interface RealSignalSample {
+  sampleIndex: number; // Continuous wrapped index in [0, 2500)
+  loopCycle: number; // Integer loop counter (0, 1, 2...)
+  bcg: number;
+  bpwd: number; // Normalized [0, 1] -> 0 = DBP trough, 1 = SBP systolic peak (at K-wave)
+  bpwdFwd: number;
+  bpwdRef: number;
+  beatId: number; // Active beat id (1..11)
+  globalBeatKey: number; // Unique monotonically increasing beat key across loops
   bpm: number;
   jjMs: number;
-} {
-  const baseHz = 1.135; // ~68.1 BPM
-  // Smooth respiratory sinus arrhythmia modulation
-  const hrvPhaseOffset = 0.028 * Math.sin(2 * Math.PI * 0.21 * tSec);
-  const continuousBeats = tSec * baseHz + hrvPhaseOffset;
-  const beatIndex = Math.floor(continuousBeats);
-  const phase = ((continuousBeats % 1) + 1) % 1;
-
-  // Instantaneous derivative -> instantaneous BPM & J-J interval
-  const instHz = baseHz + 0.028 * 2 * Math.PI * 0.21 * Math.cos(2 * Math.PI * 0.21 * tSec);
-  const bpm = Math.round(instHz * 60);
-  const jjMs = Math.round(1000 / instHz);
-
-  return { phase, beatIndex, bpm, jjMs };
 }
 
 /**
- * Synthesize normalized longitudinal BCG value in approx [-1, 1.15].
+ * Find the active beat record for a wrapped 250 Hz sample index.
  */
-export function sampleBcg(tSec: number): number {
-  const { phase, beatIndex } = evaluateCardiacPhase(tSec);
-
-  // Respiratory amplitude modulation (subtle realistic envelope)
-  const respMod = 1 + 0.075 * Math.sin(2 * Math.PI * 0.22 * tSec);
-  const respBaseline = 0.035 * Math.sin(2 * Math.PI * 0.22 * tSec - 0.6);
-
-  // Tiny beat-to-beat physiological micro-variation
-  const beatScale = 1 + 0.03 * Math.sin(beatIndex * 1.73);
-
-  let val = 0;
-  for (const w of BCG_WAVELETS) {
-    // Wrap around phase boundaries cleanly
-    let d = phase - w.mu;
-    if (d > 0.5) d -= 1;
-    if (d < -0.5) d += 1;
-    val += w.amp * gaussian(d, 0, w.sigma);
+function findBeatForSample(sampleIdx: number): RealBcgBeat {
+  let active = REAL_BCG_BEATS[0];
+  for (let i = 0; i < REAL_BCG_BEATS.length; i++) {
+    if (sampleIdx >= REAL_BCG_BEATS[i].H - 35) {
+      active = REAL_BCG_BEATS[i];
+    } else {
+      break;
+    }
   }
-
-  // Faint instrumentation micro-ripple
-  const microNoise = 0.008 * Math.sin(tSec * 53.1) + 0.006 * Math.cos(tSec * 89.7);
-  return val * respMod * beatScale + respBaseline + microNoise;
+  return active;
 }
 
 /**
- * Synthesize synchronized Arterial Blood Pressure / Hemodynamic Decomposition trace
- * (forward systolic percussion wave + reflected dicrotic wave), phase-locked to BCG.
+ * Evaluate real BCG + K-aligned BPWD at continuous playback time `tSec`.
  */
-export function sampleBpDecomposition(tSec: number): {
-  composite: number;
-  forward: number;
-  reflected: number;
-} {
-  const { phase } = evaluateCardiacPhase(tSec);
+export function evaluateRealTelemetry(tSec: number): RealSignalSample {
+  const totalSamples = tSec * BCG_SAMPLE_RATE;
+  const loopCycle = Math.floor(totalSamples / BCG_SAMPLE_COUNT);
+  const sampleIndex = ((totalSamples % BCG_SAMPLE_COUNT) + BCG_SAMPLE_COUNT) % BCG_SAMPLE_COUNT;
 
-  // Forward systolic wave peaks slightly after BCG J-wave (pulse transit time)
-  let dFwd = phase - 0.44;
-  if (dFwd > 0.5) dFwd -= 1;
-  if (dFwd < -0.5) dFwd += 1;
-  const forward = 0.92 * gaussian(dFwd, 0, 0.088);
+  const beat = findBeatForSample(sampleIndex);
+  const globalBeatKey = loopCycle * REAL_BCG_BEATS.length + beat.id;
 
-  // Reflected arterial wave (dicrotic bump)
-  let dRef = phase - 0.65;
-  if (dRef > 0.5) dRef -= 1;
-  if (dRef < -0.5) dRef += 1;
-  const reflected = 0.42 * gaussian(dRef, 0, 0.115);
-
-  // Diastolic exponential tail baseline
-  const composite = forward + reflected - 0.36;
   return {
-    composite,
-    forward: forward - 0.36,
-    reflected: reflected - 0.36,
+    sampleIndex,
+    loopCycle,
+    bcg: samplePeriodicArray(REAL_BCG_SAMPLES, sampleIndex),
+    bpwd: samplePeriodicArray(BPWD_COMPOSITE, sampleIndex),
+    bpwdFwd: samplePeriodicArray(BPWD_FORWARD, sampleIndex),
+    bpwdRef: samplePeriodicArray(BPWD_REFLECTED, sampleIndex),
+    beatId: beat.id,
+    globalBeatKey,
+    bpm: beat.bpm,
+    jjMs: beat.jjMs,
   };
 }
+
+export { BCG_DURATION_SEC, BCG_SAMPLE_COUNT, BCG_SAMPLE_RATE, REAL_BCG_BEATS };

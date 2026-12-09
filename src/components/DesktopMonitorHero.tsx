@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -27,27 +27,18 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
   const [dualChannel, setDualChannel] = useState(true);
   const [replayTrigger, setReplayTrigger] = useState(0);
   const [pulseActive, setPulseActive] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot>({
-    bpm: 68,
-    jjMs: 882,
+    bpm: 72,
+    jjMs: 832,
     sbp: 118,
     dbp: 76,
     sqi: 98.4,
     beatCount: 0,
   });
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
   const handleJPeakPulse = useCallback(() => {
     setPulseActive(true);
-    window.setTimeout(() => setPulseActive(false), 320);
+    window.setTimeout(() => setPulseActive(false), 300);
   }, []);
 
   const handleReplay = () => {
@@ -70,7 +61,7 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
               <div className="min-w-0">
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                  ORCID · {PROFILE.orcidId}
+                  BCG · BPWD · BME
                 </div>
                 <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900 xl:text-4xl dark:text-slate-50">
                   {pick(PROFILE.name)}
@@ -131,7 +122,7 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                     )}
                   </div>
                   <span className="font-mono text-xs font-semibold tracking-wider text-slate-100">
-                    BCG-TELEMETRY // ICU-HUD v2.6
+                    BCG-TELEMETRY // BPWD MONITOR
                   </span>
                 </div>
 
@@ -140,25 +131,15 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
                       frozen
                         ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                        : reducedMotion && replayTrigger === 0
-                          ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-                          : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                        : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                     }`}
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
-                        frozen
-                          ? 'bg-amber-400'
-                          : reducedMotion && replayTrigger === 0
-                            ? 'bg-sky-400'
-                            : 'animate-pulse bg-emerald-400'
+                        frozen ? 'bg-amber-400' : 'animate-pulse bg-emerald-400'
                       }`}
                     />
-                    {frozen
-                      ? t.hero.pausedBadge
-                      : reducedMotion && replayTrigger === 0
-                        ? t.hero.staticBadge
-                        : t.hero.liveBadge}
+                    {frozen ? t.hero.pausedBadge : t.hero.liveBadge}
                   </span>
                 </div>
               </div>
@@ -172,7 +153,6 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                     showMarkers={showMarkers}
                     frozen={frozen}
                     replayTrigger={replayTrigger}
-                    reducedMotion={reducedMotion}
                     onTelemetry={setTelemetry}
                     onJPeakPulse={handleJPeakPulse}
                     channelBcgLabel={t.hero.channelBcg}
@@ -204,7 +184,7 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                     </div>
                   </div>
 
-                  {/* Featured CH-02 Blood Pressure Estimation: SBP / DBP */}
+                  {/* Featured CH-02 BPWD Blood Pressure Estimation: SBP / DBP */}
                   <div className="rounded-xl border border-sky-400/45 bg-gradient-to-b from-sky-950/55 to-[#050c16] px-2.5 py-2 shadow-[inset_0_0_16px_rgba(56,189,248,0.1)]">
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-mono text-[9.5px] font-semibold uppercase tracking-wider text-sky-300">
@@ -258,7 +238,7 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                     </div>
                   </div>
 
-                  {/* Verified Publications Counter */}
+                  {/* Publications Counter */}
                   <a
                     href="#publications"
                     className="rounded-xl border border-slate-700/80 bg-[#050c16] px-2.5 py-2 transition-colors hover:border-emerald-500/40"
@@ -328,9 +308,7 @@ export function DesktopMonitorHero({ onOpenCv }: DesktopMonitorHeroProps) {
                   </button>
                 </div>
 
-                <span className="font-mono text-[10.5px] text-slate-400">
-                  {reducedMotion && replayTrigger === 0 ? t.hero.reducedMotionHint : t.hero.bcgCaption}
-                </span>
+                <span className="font-mono text-[10.5px] text-slate-400">{t.hero.bcgCaption}</span>
               </div>
             </div>
           </div>

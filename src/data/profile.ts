@@ -1,8 +1,7 @@
 import type { LocalizedText, ResearchArea, SocialLink } from '../types';
 
 export const PROFILE = {
-  // Optional: set to '/avatar.jpg' once a portrait photo is added under public/
-  avatarUrl: null as string | null,
+  avatarUrl: '/avatar.jpg',
   orcidId: '0000-0002-0711-919X',
   email: 'yang_tianyi_zyzs@outlook.com',
   name: {
@@ -21,12 +20,12 @@ export const PROFILE = {
     ja: '博士研究員（ポスドク）',
   } satisfies LocalizedText,
   affiliation: {
-    zh: '千叶大学 前沿医工学中心',
+    zh: '千叶大学 先端医工学中心',
     en: 'Center for Frontier Medical Engineering, Chiba University',
     ja: '千葉大学 フロンティア医工学センター 特任研究員',
   } satisfies LocalizedText,
   shortAffiliation: {
-    zh: '千叶大学 · 前沿医工学中心',
+    zh: '千叶大学 · 先端医工学中心',
     en: 'Chiba University · CFME',
     ja: '千葉大学 フロンティア医工学センター',
   } satisfies LocalizedText,
@@ -106,6 +105,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ];
 
+// Research channels ordered per priority: BCG -> mmWave Radar -> Dementia/Digital Health -> MREPT
 export const RESEARCH_AREAS: ResearchArea[] = [
   {
     id: 'bcg',
@@ -116,11 +116,11 @@ export const RESEARCH_AREAS: ResearchArea[] = [
       ja: '心弾動図（BCG）および血行動態解析',
     },
     summary: {
-      zh: '围绕无创心冲击图个体变异性难题，探索高精度特征成分（H-I-J-K-L）提取及基于 BCG 机制的血压波形分解，推动日常化无感心血管监护落地。',
-      en: 'Addressing morphological variability in non-invasive BCG signals through high-precision feature extraction (H-I-J-K-L) and BCG-mechanism-based blood pressure waveform decomposition for everyday cardiovascular monitoring.',
-      ja: '非侵襲心弾動図（BCG）の波形変動性に対し、高精度な特徴成分（H-I-J-K-L）抽出およびBCGメカニズムに基づく血圧波形分解を研究し、日常的な心血管モニタリングの実現を目指しています。',
+      zh: '围绕无创心冲击图个体变异性难题，探索高精度特征成分（H-I-J-K-L）提取及基于 BCG 机制的血压波形分解（BPWD），推动日常化无感心血管监护落地。',
+      en: 'Addressing morphological variability in non-invasive BCG signals through high-precision feature extraction (H-I-J-K-L) and BCG-mechanism-based blood pressure waveform decomposition (BPWD) for everyday cardiovascular monitoring.',
+      ja: '非侵襲心弾動図（BCG）の波形変動性に対し、高精度な特徴成分（H-I-J-K-L）抽出およびBCGメカニズムに基づく血圧波形分解（BPWD）を研究し、日常的な心血管モニタリングの実現を目指しています。',
     },
-    keywords: ['BCG', 'Blood Pressure', 'Waveform Decomposition', 'H-I-J-K-L'],
+    keywords: ['BCG', 'BPWD', 'Blood Pressure', 'H-I-J-K-L'],
   },
   {
     id: 'radar',
@@ -138,8 +138,23 @@ export const RESEARCH_AREAS: ResearchArea[] = [
     keywords: ['mmWave Radar', 'SQI', 'Non-Contact HR'],
   },
   {
-    id: 'mrept',
+    id: 'digital-health',
     code: 'CH-03',
+    title: {
+      zh: '老年认知障碍数字健康与居家监测',
+      en: 'Digital Health & Home Dementia Care',
+      ja: 'デジタルヘルス・認知症在宅モニタリング',
+    },
+    summary: {
+      zh: '探索痴呆症行为和心理症状（BPSD）的居家移动监测建模，以及融合单通道脑电（EEG）客观评估的 3D 交互式怀旧疗法系统。',
+      en: 'Modeling mobile home monitoring for behavioral and psychological symptoms of dementia (BPSD) and objective single-channel EEG evaluation for 3D interactive reminiscence therapy.',
+      ja: '認知症の行動・心理症状（BPSD）の在宅モバイルモニタリングモデルや、単一チャネル脳波（EEG）による3D対話型回想法の客観的評価を研究しています。',
+    },
+    keywords: ['BPSD', 'Single-Channel EEG', 'Home Monitoring', 'Dementia Care'],
+  },
+  {
+    id: 'mrept',
+    code: 'CH-04',
     title: {
       zh: '磁共振电特性成像与物理信息网络',
       en: 'MREPT & Physics-Informed Neural Networks',
@@ -151,20 +166,5 @@ export const RESEARCH_AREAS: ResearchArea[] = [
       ja: '物理情報ニューラルネットワーク（PINN）および再構成誤差補償ネットワーク（REC-NN）を用い、低SNR環境下におけるMREPTの高精度再構成に取り組みました。',
     },
     keywords: ['MREPT', 'PINN', 'REC-NN', 'MRI'],
-  },
-  {
-    id: 'digital-health',
-    code: 'CH-04',
-    title: {
-      zh: '老年认知障碍数字健康与居家监测',
-      en: 'Digital Health & Home Dementia Care',
-      ja: 'デジタルヘルス・認知症在宅モニタリング',
-    },
-    summary: {
-      zh: '探索痴呆症行为和心理症状（BPSD）的居家移动监测建模，以及融合单通道脑电（EEG）客观评估的 3D 交互式怀旧疗法系统。',
-      en: 'Modeling mobile home monitoring for behavioral and psychological symptoms of dementia (BPSD) and objective single-channel EEG evaluation for 3D interactive reminiscence therapy.',
-      ja: '認知症の行動・心理症状（BPSD）の在宅モバイルモニタリングモデルや、単一チャネル脳波（EEG）による3D対話型回想法の客観的評価を研究しています。',
-    },
-    keywords: ['BPSD', 'Single-Channel EEG', 'Home Monitoring', 'FEM'],
   },
 ];
