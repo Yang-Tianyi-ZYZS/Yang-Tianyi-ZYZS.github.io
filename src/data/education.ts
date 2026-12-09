@@ -1,4 +1,18 @@
-import type { TimelineEntry } from '../types';
+import type { LocalizedText, TimelineEntry } from '../types';
+
+/** Chiba University Charter: つねに、より高きものをめざして / Always Aim Higher. */
+const CHIBA_MOTTO: LocalizedText = {
+  zh: '始终向更高处',
+  en: 'Always Aim Higher',
+  ja: 'つねに、より高きものをめざして',
+};
+
+/** Southeast University charter, article 74: 止于至善. English from SEU International Office. */
+const SEU_MOTTO: LocalizedText = {
+  zh: '止于至善',
+  en: 'Pursuit of Excellence',
+  ja: '至善に止まる',
+};
 
 export const TIMELINE_ENTRIES: TimelineEntry[] = [
   {
@@ -29,6 +43,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       en: 'Chiba, Japan',
       ja: '日本・千葉',
     },
+    motto: CHIBA_MOTTO,
     emblem: '/emblems/chiba-emblem.svg',
     emblemAlt: {
       zh: '千叶大学十角星标识（コミュニケーションマーク）',
@@ -71,6 +86,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.tms.chiba-u.jp/~yu/#2',
+    motto: CHIBA_MOTTO,
     emblem: '/emblems/chiba-emblem.svg',
     emblemAlt: {
       zh: '千叶大学十角星标识（コミュニケーションマーク）',
@@ -107,6 +123,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '日本・千葉',
     },
     url: 'https://www.se.chiba-u.jp/',
+    motto: CHIBA_MOTTO,
     emblem: '/emblems/chiba-emblem.svg',
     emblemAlt: {
       zh: '千叶大学十角星标识（コミュニケーションマーク）',
@@ -143,6 +160,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '中国・南京',
     },
     url: 'https://bme.seu.edu.cn/main.htm',
+    motto: SEU_MOTTO,
     emblem: '/emblems/seu-emblem.png',
     emblemAlt: {
       zh: '东南大学校徽',
@@ -179,6 +197,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       ja: '中国・南京',
     },
     url: 'https://bme.seu.edu.cn/main.htm',
+    motto: SEU_MOTTO,
     emblem: '/emblems/seu-emblem.png',
     emblemAlt: {
       zh: '东南大学校徽',

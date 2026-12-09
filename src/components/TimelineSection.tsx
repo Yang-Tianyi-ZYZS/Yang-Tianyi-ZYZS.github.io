@@ -32,11 +32,12 @@ export function TimelineSection() {
             {TIMELINE_ENTRIES.map((entry) => {
               const isCurrent = entry.highlight === 'current';
               const isNankai = entry.highlight === 'nankai';
+              const motto = entry.motto ?? entry.note;
 
               return (
                 <article
                   key={entry.id}
-                  className={`group relative rounded-2xl border p-5 transition-all ${
+                  className={`relative rounded-2xl border p-5 transition-all ${
                     isNankai
                       ? 'border-amber-500/50 bg-gradient-to-br from-amber-50/90 via-white to-violet-50/70 shadow-md shadow-amber-500/10 dark:border-amber-400/45 dark:from-amber-950/35 dark:via-[#111728] dark:to-violet-950/35'
                       : isCurrent
@@ -92,7 +93,7 @@ export function TimelineSection() {
                         </span>
                       </div>
 
-                      {/* Institution, with role or school motto on the same line */}
+                      {/* Institution, then motto, then degree or post. Department stays on the next line. */}
                       <h3 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                         <span
                           className={`text-lg font-bold tracking-tight ${
@@ -103,11 +104,20 @@ export function TimelineSection() {
                         >
                           {pick(entry.institution)}
                         </span>
-                        {isNankai && entry.note ? (
-                          <span className="text-sm font-medium leading-snug text-amber-900 dark:text-amber-200/95">
-                            {pick(entry.note)}
+                        {motto && (
+                          <span
+                            className={`text-sm font-medium leading-snug ${
+                              isNankai
+                                ? 'text-amber-900 dark:text-amber-200/95'
+                                : entry.id.startsWith('seu')
+                                  ? 'text-[#1B5E32] dark:text-[#9DDBB0]'
+                                  : 'text-[#7E1B2D] dark:text-[#F0B4C0]'
+                            }`}
+                          >
+                            {pick(motto)}
                           </span>
-                        ) : (
+                        )}
+                        {!isNankai && (
                           <span className="text-sm font-semibold leading-snug text-slate-800 dark:text-slate-200">
                             {pick(entry.role)}
                           </span>
@@ -122,7 +132,7 @@ export function TimelineSection() {
                       )}
                     </div>
 
-                    {/* Right Column: Semi-Transparent Official Emblem + Location/Link Meta */}
+                    {/* Right Column: Opaque emblem + location and link */}
                     <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/70 pt-3 sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0 dark:border-slate-800/70">
                       {entry.emblem && (
                         <div
@@ -133,7 +143,7 @@ export function TimelineSection() {
                             src={entry.emblem}
                             alt=""
                             loading="lazy"
-                            className="max-h-full max-w-full select-none object-contain opacity-[0.28] transition-opacity duration-300 group-hover:opacity-[0.48] dark:opacity-[0.34] dark:group-hover:opacity-[0.55]"
+                            className="max-h-full max-w-full select-none object-contain"
                           />
                         </div>
                       )}
