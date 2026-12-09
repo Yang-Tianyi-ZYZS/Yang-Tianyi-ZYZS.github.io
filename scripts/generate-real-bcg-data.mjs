@@ -30,12 +30,13 @@ function parseCsvLine(line) {
 function loadBcg() {
   const lines = readFileSync(BCG_CSV, 'utf8').trim().split(/\r?\n/);
   const header = parseCsvLine(lines[0]);
-  const col = header.length > 1 ? 1 : 0;
+  const named = header.findIndex((h) => /bcg/i.test(h));
+  const col = named >= 0 ? named : header.length - 1;
   const raw = lines.slice(1).map((ln) => Number.parseFloat(parseCsvLine(ln)[col]));
-  const min = Math.min(...raw);
-  const max = Math.max(...raw);
-  const norm = raw.map((v) => ((v - min) / (max - min)) * 1.95 - 0.95);
-  return norm;
+  const peak = Math.max(...raw);
+  if (!Number.isFinite(peak) || peak <= 0) throw new Error('BCG peak scale is invalid');
+  // Match the original site scale: divide by the positive peak so the largest J is 1.0.
+  return raw.map((v) => v / peak);
 }
 
 function loadBeats() {
