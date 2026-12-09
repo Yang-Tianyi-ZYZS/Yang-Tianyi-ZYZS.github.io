@@ -3,6 +3,7 @@
  * Keeps the longest contiguous H–I–J–K–L run (beats 1–10); drops beat 11 and tail
  * so looped playback has no ~1680 ms wrap gap / BPWD flat line.
  */
+import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -15,7 +16,8 @@ const STORE = process.env.BCG_STORE_ROOT
 const BCG_CSV = join(STORE, 'YTY_BCG1_denoised_250Hz.csv');
 const MARKERS_CSV = join(STORE, 'YTY_BCG1_HIJKLMN.csv');
 const OUT_TS = join(repoRoot, 'src/data/realBcgData.ts');
-const LEGACY_TS = join(repoRoot, 'src/data/realBcgData.ts');
+/** Full 10 s / 2500-sample BPWD source (absolute beat indices). Not the cropped `realBcgData.ts`. */
+const LEGACY_BPWD_GIT = '3cf6f2d:src/data/realBcgData.ts';
 
 const RATE = 250;
 const PRE = 35;
@@ -56,13 +58,20 @@ function loadBeats() {
   return beats;
 }
 
-function loadLegacyBpwd() {
-  const text = readFileSync(LEGACY_TS, 'utf8');
+function loadLegacyBpwdFull() {
+  const text = execSync(`git show ${LEGACY_BPWD_GIT}`, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
   const pull = (name) => {
     const re = new RegExp(`export const ${name}: number\\[\\] = (\\[[\\s\\S]*?\\]);`);
     const m = text.match(re);
-    if (!m) throw new Error(`Missing ${name}`);
-    return JSON.parse(m[1]);
+    if (!m) throw new Error(`Missing ${name} in ${LEGACY_BPWD_GIT}`);
+    const arr = JSON.parse(m[1]);
+    if (arr.length < 2500) {
+      throw new Error(`${name} in ${LEGACY_BPWD_GIT} expected >=2500 samples, got ${arr.length}`);
+    }
+    return arr;
   };
   return {
     composite: pull('BPWD_COMPOSITE'),
@@ -78,7 +87,8 @@ function alignBeatAtK(segment, kRel) {
   return segment.map((v) => Math.min(1, v * scale));
 }
 
-function stitchBeatLanes(beats, lanes, lastH) {
+/** Stitch using absolute 250 Hz indices into `lanes` (full-length recording arrays). */
+function stitchBeatLanesAbsolute(beats, lanes, lastH) {
   const templates = [];
   for (let i = 0; i < BEAT_COUNT - 1; i++) {
     templates.push(lanes.slice(beats[i].H, beats[i + 1].H));
@@ -91,8 +101,7 @@ function stitchBeatLanes(beats, lanes, lastH) {
   });
 
   const pre = lanes.slice(beats[0].H - PRE, beats[0].H);
-  const body = aligned.flat();
-  return [...pre, ...body];
+  return [...pre, ...aligned.flat()];
 }
 
 function formatBeatList(beats, offset) {
@@ -129,19 +138,25 @@ function main() {
   const bcgFull = loadBcg();
   const bcg = bcgFull.slice(offset, endH);
 
-  const legacy = loadLegacyBpwd();
-  const composite = stitchBeatLanes(allBeats, legacy.composite, endH);
-  const forward = stitchBeatLanes(allBeats, legacy.forward, endH);
-  const reflected = stitchBeatLanes(allBeats, legacy.reflected, endH);
+  const legacy = loadLegacyBpwdFull();
+  const composite = stitchBeatLanesAbsolute(allBeats, legacy.composite, endH);
+  const forward = stitchBeatLanesAbsolute(allBeats, legacy.forward, endH);
+  const reflected = stitchBeatLanesAbsolute(allBeats, legacy.reflected, endH);
 
   const count = bcg.length;
+  if (composite.length !== count || forward.length !== count || reflected.length !== count) {
+    throw new Error(
+      `Length mismatch: BCG ${count}, composite ${composite.length}, fwd ${forward.length}, ref ${reflected.length}`,
+    );
+  }
   const duration = count / RATE;
   const beatRows = formatBeatList(allBeats, offset);
 
   const header = `// Auto-generated from user-provided real 250 Hz denoised BCG (YTY_BCG1_denoised_250Hz.csv)
 // and H-I-J-K-L fiducials (YTY_BCG1_HIJKLMN.csv). Cropped to ${BEAT_COUNT} contiguous beats (1–${BEAT_COUNT})
 // ending before beat 11 / file tail to remove the ~1680 ms loop gap and BPWD diastolic flat line.
-// BPWD peaks are scaled so each beat's systolic maximum is exactly at the BCG K-wave sample (1.0).
+// BPWD stitched from full-length baseline (commit 3cf6f2d) using absolute fiducial indices.
+// BPWD peaks scaled so each beat's systolic maximum is exactly at the BCG K-wave sample (1.0).
 // Regenerate: node scripts/generate-real-bcg-data.mjs
 `;
 

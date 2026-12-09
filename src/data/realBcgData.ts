@@ -1,7 +1,8 @@
 // Auto-generated from user-provided real 250 Hz denoised BCG (YTY_BCG1_denoised_250Hz.csv)
 // and H-I-J-K-L fiducials (YTY_BCG1_HIJKLMN.csv). Cropped to 10 contiguous beats (1–10)
 // ending before beat 11 / file tail to remove the ~1680 ms loop gap and BPWD diastolic flat line.
-// BPWD peaks are scaled so each beat's systolic maximum is exactly at the BCG K-wave sample (1.0).
+// BPWD stitched from full-length baseline (commit 3cf6f2d) using absolute fiducial indices.
+// BPWD peaks scaled so each beat's systolic maximum is exactly at the BCG K-wave sample (1.0).
 // Regenerate: node scripts/generate-real-bcg-data.mjs
 
 export interface RealBcgBeat {

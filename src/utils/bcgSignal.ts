@@ -49,12 +49,11 @@ export interface RealSignalSample {
  * Find the active beat record for a wrapped 250 Hz sample index.
  */
 function findBeatForSample(sampleIdx: number): RealBcgBeat {
+  const margin = 35;
   let active = REAL_BCG_BEATS[0];
-  for (let i = 0; i < REAL_BCG_BEATS.length; i++) {
-    if (sampleIdx >= REAL_BCG_BEATS[i].H - 35) {
-      active = REAL_BCG_BEATS[i];
-    } else {
-      break;
+  for (const beat of REAL_BCG_BEATS) {
+    if (sampleIdx >= beat.H - margin) {
+      active = beat;
     }
   }
   return active;
