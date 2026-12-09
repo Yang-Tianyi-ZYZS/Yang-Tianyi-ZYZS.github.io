@@ -51,11 +51,28 @@ async function main() {
     await page.waitForTimeout(800);
     if (shot.path.includes('timeline')) {
       await page.locator('#timeline').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(500);
+      const nankaiHeading = page.getByRole('heading', { name: '南开中学', exact: true });
+      await nankaiHeading.waitFor({ state: 'visible' });
+      await nankaiHeading.scrollIntoViewIfNeeded();
+      await page.evaluate(() => {
+        const el = [...document.querySelectorAll('h3')].find((n) => n.textContent?.trim() === '南开中学');
+        if (el) {
+          const y = el.getBoundingClientRect().top + window.scrollY;
+          const offset = window.innerHeight * 0.62;
+          window.scrollTo({ top: Math.max(0, y - offset), behavior: 'instant' });
+        }
+      });
+      await page.waitForTimeout(700);
+      await nankaiHeading.scrollIntoViewIfNeeded();
+      const tianjin = page.getByText('中国 · 天津', { exact: true });
+      const nankaiCard = page.locator('article').filter({ has: nankaiHeading });
+      const visit = nankaiCard.getByRole('link', { name: '访问机构页面' });
+      await tianjin.waitFor({ state: 'visible' });
+      await visit.waitFor({ state: 'visible' });
     }
     await page.screenshot({
       path: `${OUT_DIR}/${shot.name}`,
-      fullPage: shot.path === '/',
+      fullPage: !shot.path.includes('timeline'),
     });
     console.log('saved', shot.name);
   }
@@ -76,7 +93,8 @@ async function main() {
   });
   await vpage.goto(BASE, { waitUntil: 'networkidle' });
   await applyTheme(vpage, 'dark');
-  await vpage.waitForTimeout(6000);
+  // ~2.2× loop length (8.46 s) so wrap + BPWD can be reviewed
+  await vpage.waitForTimeout(19000);
   const video = vpage.video();
   await videoContext.close();
   if (video) {
