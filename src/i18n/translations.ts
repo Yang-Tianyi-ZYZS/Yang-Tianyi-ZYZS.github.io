@@ -164,7 +164,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     about: {
       eyebrow: '01 / PROFILE & RESEARCH',
       title: '个人简介与研究方向',
-      subtitle: '面向日常健康场景的无创心血管生理传感、信号分解与智能医工系统',
+      subtitle: '面向日常健康场景的无创心血管生理传感、信号分析与智能医工系统',
       focusTitle: '核心研究通道',
     },
     featured: {
@@ -282,7 +282,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       eyebrow: '01 / PROFILE & RESEARCH',
       title: 'About & Research Focus',
       subtitle:
-        'Non-invasive cardiovascular sensing, physiological signal decomposition, and everyday biomedical monitoring systems',
+        'Non-invasive cardiovascular sensing, physiological signal analysis, and everyday biomedical monitoring systems',
       focusTitle: 'Research Channels',
     },
     featured: {
@@ -401,7 +401,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     about: {
       eyebrow: '01 / PROFILE & RESEARCH',
       title: 'プロフィール・研究領域',
-      subtitle: '日常生活に溶け込む非侵襲心血管モニタリング・生体信号分解・医工学システム研究',
+      subtitle: '日常生活に溶け込む非侵襲心血管モニタリング・生体信号解析・医工学システム研究',
       focusTitle: '主な研究チャネル',
     },
     featured: {
