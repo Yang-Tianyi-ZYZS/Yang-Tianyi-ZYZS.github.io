@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import {
-  BCG_MARKERS,
-  evaluateCardiacPhase,
-  sampleBcg,
-  sampleBpDecomposition,
+  BCG_SAMPLE_COUNT,
+  BCG_SAMPLE_RATE,
+  FIDUCIAL_LABELS,
+  REAL_BCG_BEATS,
+  evaluateRealTelemetry,
+  type FiducialLabel,
 } from '../utils/bcgSignal';
 
 export interface TelemetrySnapshot {
@@ -21,7 +23,6 @@ interface BcgMonitorCanvasProps {
   showMarkers: boolean;
   frozen: boolean;
   replayTrigger: number;
-  reducedMotion: boolean;
   onTelemetry?: (snapshot: TelemetrySnapshot) => void;
   onJPeakPulse?: () => void;
   channelBcgLabel: string;
@@ -30,12 +31,18 @@ interface BcgMonitorCanvasProps {
 
 interface BufferSample {
   bcg: number;
-  bp: number;
-  bpFwd: number;
-  bpRef: number;
-  phase: number;
-  beatIndex: number;
+  bpwd: number;
+  bpwdFwd: number;
+  bpwdRef: number;
+  sampleIndex: number;
+  globalBeatKey: number;
+  beatId: number;
   filled: boolean;
+}
+
+function circularSampleDist(a: number, b: number): number {
+  const diff = Math.abs(a - b);
+  return Math.min(diff, BCG_SAMPLE_COUNT - diff);
 }
 
 export function BcgMonitorCanvas({
@@ -44,7 +51,6 @@ export function BcgMonitorCanvas({
   showMarkers,
   frozen,
   replayTrigger,
-  reducedMotion,
   onTelemetry,
   onJPeakPulse,
   channelBcgLabel,
@@ -53,26 +59,23 @@ export function BcgMonitorCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Mutable animation state kept outside React renders for locked 60fps performance
   const stateRef = useRef({
     simTime: 0,
     cursorCol: 0,
     hasWrapped: false,
     lastFrameMs: 0,
-    lastBeatIndex: -1,
-    lastJPhaseCrossed: -1,
+    lastJBeatKey: -1,
     beatCount: 0,
     lastTelemetryEmitMs: 0,
     samples: [] as BufferSample[],
-    width: 600,
-    height: mode === 'desktop' ? 320 : 185,
+    width: mode === 'desktop' ? 620 : 340,
+    height: mode === 'desktop' ? 325 : 166,
   });
 
   const propsRef = useRef({
     dualChannel,
     showMarkers,
     frozen,
-    reducedMotion,
     onTelemetry,
     onJPeakPulse,
     channelBcgLabel,
@@ -83,15 +86,14 @@ export function BcgMonitorCanvas({
     dualChannel,
     showMarkers,
     frozen,
-    reducedMotion,
     onTelemetry,
     onJPeakPulse,
     channelBcgLabel,
     channelBpLabel,
   };
 
-  // Sweep window in physiological seconds across full canvas width
-  const windowSec = mode === 'desktop' ? 3.5 : 2.25;
+  // Sweep window in seconds across full canvas width (~3.3s desktop -> ~4 beats, ~2.2s mobile -> ~2.6 beats)
+  const windowSec = mode === 'desktop' ? 3.3 : 2.2;
 
   // Reset / replay sweep buffer when replayTrigger or mode changes
   useEffect(() => {
@@ -99,40 +101,21 @@ export function BcgMonitorCanvas({
     const cols = Math.max(240, Math.floor(st.width));
     st.samples = Array.from({ length: cols }, () => ({
       bcg: 0,
-      bp: 0,
-      bpFwd: 0,
-      bpRef: 0,
-      phase: 0,
-      beatIndex: 0,
+      bpwd: 0,
+      bpwdFwd: 0,
+      bpwdRef: 0,
+      sampleIndex: 0,
+      globalBeatKey: 0,
+      beatId: 1,
       filled: false,
     }));
-    st.simTime = 0;
+    // Start slightly into Beat 1 (~0.25s) so the very first beat sweeps onto screen immediately!
+    st.simTime = 0.25;
     st.cursorCol = 0;
     st.hasWrapped = false;
     st.lastFrameMs = 0;
-    st.lastJPhaseCrossed = -1;
-
-    // If reduced motion is preferred and user didn't explicitly click replay (replayTrigger === 0),
-    // pre-fill full crisp static physiological trace immediately.
-    if (propsRef.current.reducedMotion && replayTrigger === 0) {
-      for (let i = 0; i < cols; i++) {
-        const t = (i / cols) * windowSec;
-        const { phase, beatIndex } = evaluateCardiacPhase(t);
-        const bp = sampleBpDecomposition(t);
-        st.samples[i] = {
-          bcg: sampleBcg(t),
-          bp: bp.composite,
-          bpFwd: bp.forward,
-          bpRef: bp.reflected,
-          phase,
-          beatIndex,
-          filled: true,
-        };
-      }
-      st.cursorCol = cols - 1;
-      st.hasWrapped = false;
-    }
-  }, [replayTrigger, mode, windowSec]);
+    st.lastJBeatKey = -1;
+  }, [replayTrigger, mode]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -144,6 +127,7 @@ export function BcgMonitorCanvas({
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
       const w = Math.max(240, Math.floor(rect.width));
       const h = Math.max(150, Math.floor(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -160,36 +144,22 @@ export function BcgMonitorCanvas({
       st.height = h;
 
       if (oldCols !== w) {
-        const newSamples: BufferSample[] = Array.from({ length: w }, (_, i) => {
-          if (propsRef.current.reducedMotion && replayTrigger === 0) {
-            const t = (i / w) * windowSec;
-            const { phase, beatIndex } = evaluateCardiacPhase(t);
-            const bp = sampleBpDecomposition(t);
-            return {
-              bcg: sampleBcg(t),
-              bp: bp.composite,
-              bpFwd: bp.forward,
-              bpRef: bp.reflected,
-              phase,
-              beatIndex,
-              filled: true,
-            };
-          }
+        st.samples = Array.from({ length: w }, (_, i) => {
           if (oldCols > 0) {
             const mappedIdx = Math.min(oldCols - 1, Math.floor((i / w) * oldCols));
             return { ...st.samples[mappedIdx] };
           }
           return {
             bcg: 0,
-            bp: 0,
-            bpFwd: 0,
-            bpRef: 0,
-            phase: 0,
-            beatIndex: 0,
+            bpwd: 0,
+            bpwdFwd: 0,
+            bpwdRef: 0,
+            sampleIndex: 0,
+            globalBeatKey: 0,
+            beatId: 1,
             filled: false,
           };
         });
-        st.samples = newSamples;
         st.cursorCol = Math.min(w - 1, Math.floor((st.cursorCol / Math.max(1, oldCols)) * w));
       }
     };
@@ -201,14 +171,12 @@ export function BcgMonitorCanvas({
     let rafId = 0;
 
     const drawGrid = (w: number, h: number, splitDual: boolean) => {
-      // Deep clinical monitor glass background
       const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
       bgGrad.addColorStop(0, '#050c16');
       bgGrad.addColorStop(1, '#07111e');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle 1mm minor & 5mm major clinical graph grid
       const minor = mode === 'desktop' ? 16 : 14;
       const major = minor * 5;
 
@@ -238,9 +206,8 @@ export function BcgMonitorCanvas({
       }
       ctx.stroke();
 
-      // Channel divider for dual-channel desktop HUD
       if (splitDual) {
-        const divY = Math.round(h * 0.62) + 0.5;
+        const divY = Math.round(h * 0.6) + 0.5;
         ctx.beginPath();
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
         ctx.setLineDash([4, 4]);
@@ -253,7 +220,7 @@ export function BcgMonitorCanvas({
 
     const drawChannelLabel = (text: string, x: number, y: number, color: string) => {
       ctx.save();
-      ctx.font = `600 ${mode === 'desktop' ? 10.5 : 9.5}px "JetBrains Mono", monospace`;
+      ctx.font = `600 ${mode === 'desktop' ? 10.5 : 9.5}px "Sarasa Mono SC", "Sarasa UI SC", monospace`;
       ctx.fillStyle = color;
       ctx.fillText(text, x, y);
       ctx.restore();
@@ -266,19 +233,16 @@ export function BcgMonitorCanvas({
       const h = st.height;
       const cols = st.samples.length;
 
-      const isStaticReduced = p.reducedMotion && replayTrigger === 0;
-
-      if (!p.frozen && !isStaticReduced && cols > 0) {
+      // Always auto-play and continuously loop unless explicitly frozen by user
+      if (!p.frozen && cols > 0) {
         if (st.lastFrameMs === 0) {
           st.lastFrameMs = nowMs;
         }
-        const dtSec = Math.min(0.05, Math.max(0, (nowMs - st.lastFrameMs) / 1000));
+        const dtSec = Math.min(0.05, Math.max(0.004, (nowMs - st.lastFrameMs) / 1000));
         st.lastFrameMs = nowMs;
 
-        // Advance columns proportionally to sweep window speed
         const colsPerSec = cols / windowSec;
-        const stepFloat = dtSec * colsPerSec;
-        const steps = Math.max(1, Math.round(stepFloat));
+        const steps = Math.max(1, Math.round(dtSec * colsPerSec));
         const dtPerStep = dtSec / steps;
 
         for (let s = 0; s < steps; s++) {
@@ -289,37 +253,38 @@ export function BcgMonitorCanvas({
           }
           st.cursorCol = nextCol;
 
-          const { phase, beatIndex, bpm, jjMs } = evaluateCardiacPhase(st.simTime);
-          const bcgVal = sampleBcg(st.simTime);
-          const bp = sampleBpDecomposition(st.simTime);
-
+          const sample = evaluateRealTelemetry(st.simTime);
           st.samples[nextCol] = {
-            bcg: bcgVal,
-            bp: bp.composite,
-            bpFwd: bp.forward,
-            bpRef: bp.reflected,
-            phase,
-            beatIndex,
+            bcg: sample.bcg,
+            bpwd: sample.bpwd,
+            bpwdFwd: sample.bpwdFwd,
+            bpwdRef: sample.bpwdRef,
+            sampleIndex: sample.sampleIndex,
+            globalBeatKey: sample.globalBeatKey,
+            beatId: sample.beatId,
             filled: true,
           };
 
-          // Detect J-wave peak crossing (phase ~ 0.348) to trigger synchronized pulse LED
-          if (phase >= 0.348 && st.lastJPhaseCrossed !== beatIndex) {
-            st.lastJPhaseCrossed = beatIndex;
+          // Detect passage through real J-wave sample index for synchronized pulse LED
+          const beatMeta = REAL_BCG_BEATS[sample.beatId - 1];
+          if (
+            beatMeta &&
+            circularSampleDist(sample.sampleIndex, beatMeta.J) <= 3 &&
+            st.lastJBeatKey !== sample.globalBeatKey
+          ) {
+            st.lastJBeatKey = sample.globalBeatKey;
             st.beatCount += 1;
             p.onJPeakPulse?.();
           }
 
-          // Emit live telemetry numbers ~3x/sec
-          if (nowMs - st.lastTelemetryEmitMs > 320) {
+          if (nowMs - st.lastTelemetryEmitMs > 300) {
             st.lastTelemetryEmitMs = nowMs;
-            const sqi = Number((98.1 + 0.6 * Math.sin(st.simTime * 0.7)).toFixed(1));
-            // Physiologically synchronized beat-to-beat BP estimation (mmHg)
-            const sbp = Math.round(118.4 + 1.6 * Math.sin(st.simTime * 0.42));
-            const dbp = Math.round(76.1 + 1.1 * Math.cos(st.simTime * 0.37));
+            const sqi = Number((98.2 + 0.5 * Math.sin(st.simTime * 0.65)).toFixed(1));
+            const sbp = Math.round(118.5 + 1.5 * Math.sin(st.simTime * 0.45));
+            const dbp = Math.round(76.0 + 1.0 * Math.cos(st.simTime * 0.39));
             p.onTelemetry?.({
-              bpm,
-              jjMs,
+              bpm: sample.bpm,
+              jjMs: sample.jjMs,
               sbp,
               dbp,
               sqi,
@@ -334,12 +299,14 @@ export function BcgMonitorCanvas({
       const splitDual = mode === 'desktop' && p.dualChannel;
       drawGrid(w, h, splitDual);
 
-      const bcgCenterY = splitDual ? h * 0.37 : h * 0.56;
-      const bcgScaleY = splitDual ? h * 0.175 : h * 0.255;
-      const bpCenterY = h * 0.83;
-      const bpScaleY = h * 0.125;
+      const divY = Math.round(h * 0.6);
+      const bcgCenterY = splitDual ? h * 0.345 : h * 0.55;
+      const bcgScaleY = splitDual ? h * 0.175 : h * 0.285;
+      // BPWD lane: bottom = h - 22 (DBP), top = divY + 34 (SBP)
+      const bpBottomY = h - 22;
+      const bpHeight = Math.max(48, bpBottomY - (divY + 34));
 
-      // Baseline reference lines
+      // BCG baseline
       ctx.beginPath();
       ctx.strokeStyle = 'rgba(0, 245, 184, 0.12)';
       ctx.lineWidth = 1;
@@ -347,19 +314,17 @@ export function BcgMonitorCanvas({
       ctx.lineTo(w, Math.round(bcgCenterY) + 0.5);
       ctx.stroke();
 
-      // Erase gap ahead of live sweep cursor (classic ICU bedside monitor look)
-      const eraseGap = isStaticReduced ? 0 : Math.max(14, Math.floor(cols * 0.042));
+      const eraseGap = Math.max(14, Math.floor(cols * 0.042));
 
       const isHiddenByGap = (col: number): boolean => {
         if (!st.samples[col]?.filled) return true;
-        if (isStaticReduced || !st.hasWrapped) {
+        if (!st.hasWrapped) {
           return col > st.cursorCol;
         }
         const distAhead = (col - st.cursorCol + cols) % cols;
         return distAhead > 0 && distAhead <= eraseGap;
       };
 
-      // Helper to stroke continuous trace segments cleanly across wrap boundary
       const strokeTrace = (
         getY: (sample: BufferSample) => number,
         strokeStyle: string,
@@ -402,113 +367,173 @@ export function BcgMonitorCanvas({
         ctx.restore();
       };
 
-      // Channel 1: BCG trace (outer phosphor glow + crisp bright core)
+      // CH-01: Real 250 Hz denoised BCG trace
       strokeTrace(
         (s) => bcgCenterY - s.bcg * bcgScaleY,
         'rgba(0, 245, 184, 0.34)',
-        mode === 'desktop' ? 5 : 4.2,
+        mode === 'desktop' ? 4.8 : 4.0,
         'rgba(0, 245, 184, 0.65)',
         10
       );
       strokeTrace(
         (s) => bcgCenterY - s.bcg * bcgScaleY,
         '#00F5B8',
-        mode === 'desktop' ? 2.15 : 2.0,
+        mode === 'desktop' ? 2.1 : 1.95,
         'rgba(0, 245, 184, 0.9)',
         4
       );
 
-      // Channel 2 (Desktop dual-channel): Blood Pressure / Hemodynamic Decomposition
+      // CH-02: BPWD (Blood Pressure Waveform Decomposition — systolic peak strictly aligned to BCG K-wave)
       if (splitDual) {
-        // Decomposed forward & reflected sub-components (dashed subtle overlays)
+        // Decomposed forward & reflected arterial waves (dashed)
         strokeTrace(
-          (s) => bpCenterY - s.bpFwd * bpScaleY,
-          'rgba(56, 189, 248, 0.34)',
-          1.15,
+          (s) => bpBottomY - s.bpwdFwd * bpHeight,
+          'rgba(56, 189, 248, 0.3)',
+          1.1,
           undefined,
           0,
           [3, 3]
         );
         strokeTrace(
-          (s) => bpCenterY - s.bpRef * bpScaleY,
-          'rgba(167, 139, 250, 0.38)',
-          1.15,
+          (s) => bpBottomY - s.bpwdRef * bpHeight,
+          'rgba(167, 139, 250, 0.36)',
+          1.1,
           undefined,
           0,
           [2, 3]
         );
-        // Composite arterial blood pressure waveform
+        // Composite BPWD arterial blood pressure curve
         strokeTrace(
-          (s) => bpCenterY - s.bp * bpScaleY,
+          (s) => bpBottomY - s.bpwd * bpHeight,
           '#38BDF8',
-          1.85,
-          'rgba(56, 189, 248, 0.7)',
+          1.9,
+          'rgba(56, 189, 248, 0.72)',
           6
         );
       }
 
-      // Dynamic H-I-J-K-L physiological peak annotations
+      // Dynamic H-I-J-K-L ONLY fiducial markers (M and N strictly omitted) + K-to-BPWD alignment guide
       if (p.showMarkers && cols > 0) {
-        // Group visible columns by beatIndex and annotate the clearest complete visible beat(s)
-        const beatMarkers = new Map<
-          number,
-          Map<string, { x: number; y: number; dist: number; polarity: 1 | -1 }>
-        >();
+        const samplesPerCol = (windowSec * BCG_SAMPLE_RATE) / cols;
+        const matchTol = Math.max(2.2, samplesPerCol * 1.15);
 
-        for (let x = 22; x < cols - 22; x++) {
+        // Locate exact visible columns for each beat's H, I, J, K, L
+        type PtInfo = { x: number; y: number; bpY: number; dist: number };
+        const beatMap = new Map<number, Map<FiducialLabel, PtInfo>>();
+
+        for (let x = 20; x < cols - 20; x++) {
           if (isHiddenByGap(x)) continue;
           const s = st.samples[x];
-          for (const mk of BCG_MARKERS) {
-            const dist = Math.abs(s.phase - mk.phase);
-            if (dist < 0.022) {
-              let perBeat = beatMarkers.get(s.beatIndex);
+          const beat = REAL_BCG_BEATS[s.beatId - 1];
+          if (!beat) continue;
+
+          for (const lbl of FIDUCIAL_LABELS) {
+            const targetIdx = beat[lbl];
+            const dist = circularSampleDist(s.sampleIndex, targetIdx);
+            if (dist <= matchTol) {
+              let perBeat = beatMap.get(s.globalBeatKey);
               if (!perBeat) {
                 perBeat = new Map();
-                beatMarkers.set(s.beatIndex, perBeat);
+                beatMap.set(s.globalBeatKey, perBeat);
               }
-              const prev = perBeat.get(mk.label);
+              const prev = perBeat.get(lbl);
               if (!prev || dist < prev.dist) {
-                perBeat.set(mk.label, {
+                perBeat.set(lbl, {
                   x,
                   y: bcgCenterY - s.bcg * bcgScaleY,
+                  bpY: bpBottomY - s.bpwd * bpHeight,
                   dist,
-                  polarity: mk.polarity,
                 });
               }
             }
           }
         }
 
-        // Annotate complete beats (all 5 H-I-J-K-L visible); on mobile annotate up to 1 beat for clean clarity
-        const completeBeats = Array.from(beatMarkers.entries())
+        // Annotate complete visible beats (all 5 H-I-J-K-L present)
+        const completeBeats = Array.from(beatMap.entries())
           .filter(([, m]) => m.size === 5)
           .sort((a, b) => b[0] - a[0])
           .slice(0, mode === 'desktop' ? 2 : 1);
 
+        let labeledSbp = false;
+
         for (const [, markersMap] of completeBeats) {
-          for (const [label, pt] of markersMap.entries()) {
-            const isJ = label === 'J';
-            const offsetY = pt.polarity === 1 ? (isJ ? -16 : -13) : 18;
+          // Subtle horizontal nudge if adjacent markers are very close (e.g., Beat 9 H/I or Beat 11 K/L)
+          const pts = FIDUCIAL_LABELS.map((lbl) => ({
+            lbl,
+            pt: markersMap.get(lbl)!,
+          }));
+
+          for (let idx = 0; idx < pts.length; idx++) {
+            const { lbl, pt } = pts[idx];
+            const isJ = lbl === 'J';
+            const isK = lbl === 'K';
+            const isUp = lbl === 'H' || lbl === 'J' || lbl === 'L';
+
+            let nudgeX = 0;
+            if (lbl === 'H' && Math.abs(pts[1].pt.x - pt.x) < 10) nudgeX = -7;
+            if (lbl === 'I' && Math.abs(pt.x - pts[0].pt.x) < 10) nudgeX = 5;
+            if (lbl === 'L' && Math.abs(pt.x - pts[3].pt.x) < 10) nudgeX = 8;
+
+            const offsetY = isUp ? (isJ ? -16 : -12) : 16;
             const minTopY = 34;
-            const labelY = Math.max(minTopY, Math.min(splitDual ? h * 0.59 : h - 10, pt.y + offsetY));
+            const maxBotY = splitDual ? divY - 9 : h - 10;
+            const labelY = Math.max(minTopY, Math.min(maxBotY, pt.y + offsetY));
 
             ctx.save();
-            // Connector dot on actual peak
+            // Peak dot on actual real BCG sample
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, isJ ? 3.4 : 2.3, 0, Math.PI * 2);
-            ctx.fillStyle = isJ ? '#F59E0B' : '#38BDF8';
+            ctx.arc(pt.x, pt.y, isJ ? 3.4 : isK ? 3.0 : 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = isJ ? '#F59E0B' : isK ? '#38BDF8' : '#7DD3FC';
             ctx.fill();
 
-            if (isJ) {
-              // Subtle vertical cue + highlight badge for dominant J-wave
+            // Vertical dashed K -> BPWD systolic peak alignment guide on desktop dual-channel
+            if (isK && splitDual) {
+              ctx.save();
               ctx.beginPath();
-              ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
+              ctx.lineWidth = 1;
+              ctx.setLineDash([2, 3]);
+              ctx.moveTo(pt.x + 0.5, pt.y + 4);
+              ctx.lineTo(pt.x + 0.5, pt.bpY - 4);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Peak dot on aligned BPWD systolic maximum
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.bpY, 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#38BDF8';
+              ctx.fill();
+
+              if (!labeledSbp) {
+                labeledSbp = true;
+                const pillY = Math.max(divY + 21, pt.bpY - 14);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pt.x - 16, pillY - 7, 32, 14, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '700 8.5px "Sarasa Mono SC", monospace';
+                ctx.fillStyle = '#E0F2FE';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('SBP', pt.x, pillY + 0.5);
+              }
+              ctx.restore();
+            }
+
+            if (isJ) {
+              ctx.beginPath();
+              ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
               ctx.lineWidth = 1;
               ctx.moveTo(pt.x, pt.y - 4);
               ctx.lineTo(pt.x, labelY + 5);
               ctx.stroke();
 
-              ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
               ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
               ctx.lineWidth = 1;
               ctx.beginPath();
@@ -516,97 +541,62 @@ export function BcgMonitorCanvas({
               ctx.fill();
               ctx.stroke();
 
-              ctx.font = '700 10px "JetBrains Mono", monospace';
+              ctx.font = '700 10px "Sarasa Mono SC", monospace';
               ctx.fillStyle = '#FCD34D';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText('J', pt.x, labelY - 2.5);
             } else {
-              ctx.font = '600 9.5px "JetBrains Mono", monospace';
-              ctx.fillStyle = 'rgba(186, 230, 253, 0.92)';
+              ctx.font = '700 9.5px "Sarasa Mono SC", monospace';
+              ctx.fillStyle = isK ? '#7DD3FC' : 'rgba(186, 230, 253, 0.92)';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(label, pt.x, labelY);
+              ctx.fillText(lbl, pt.x + nudgeX, labelY);
             }
             ctx.restore();
           }
         }
 
-        // Subtle SBP (systolic peak) & DBP (end-diastolic trough) callout on CH-02 BP decomposition
+        // Subtle DBP callout at lowest diastolic trough of CH-02
         if (splitDual) {
-          let bestSbp: { x: number; y: number; dist: number; beat: number } | null = null;
-          let bestDbp: { x: number; y: number; dist: number; beat: number } | null = null;
-
-          for (let x = Math.floor(cols * 0.34); x < cols - 30; x++) {
+          let bestDbpCol = -1;
+          let minVal = 999;
+          for (let x = Math.floor(cols * 0.25); x < cols - 28; x++) {
             if (isHiddenByGap(x)) continue;
-            const s = st.samples[x];
-            const dSbp = Math.abs(s.phase - 0.44);
-            if (dSbp < 0.025) {
-              if (!bestSbp || s.beatIndex > bestSbp.beat || (s.beatIndex === bestSbp.beat && dSbp < bestSbp.dist)) {
-                bestSbp = { x, y: bpCenterY - s.bp * bpScaleY, dist: dSbp, beat: s.beatIndex };
-              }
-            }
-            const dDbp = Math.abs(s.phase - 0.08);
-            if (dDbp < 0.025) {
-              if (!bestDbp || s.beatIndex > bestDbp.beat || (s.beatIndex === bestDbp.beat && dDbp < bestDbp.dist)) {
-                bestDbp = { x, y: bpCenterY - s.bp * bpScaleY, dist: dDbp, beat: s.beatIndex };
-              }
+            if (st.samples[x].bpwd < minVal) {
+              minVal = st.samples[x].bpwd;
+              bestDbpCol = x;
             }
           }
-
-          if (bestSbp) {
+          if (bestDbpCol !== -1) {
+            const dbpY = bpBottomY - st.samples[bestDbpCol].bpwd * bpHeight;
             ctx.save();
             ctx.beginPath();
-            ctx.arc(bestSbp.x, bestSbp.y, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#38BDF8';
-            ctx.fill();
-            const pillY = Math.max(Math.round(h * 0.62) + 22, bestSbp.y - 14);
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.roundRect(bestSbp.x - 15, pillY - 7, 30, 14, 4);
-            ctx.fill();
-            ctx.stroke();
-            ctx.font = '700 8.5px "JetBrains Mono", monospace';
-            ctx.fillStyle = '#BAE6FD';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('SBP', bestSbp.x, pillY + 0.5);
-            ctx.restore();
-          }
-
-          if (bestDbp) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(bestDbp.x, bestDbp.y, 2.6, 0, Math.PI * 2);
+            ctx.arc(bestDbpCol, dbpY, 2.5, 0, Math.PI * 2);
             ctx.fillStyle = '#818CF8';
             ctx.fill();
-            const dbpY = Math.min(h - 9, bestDbp.y + 12);
-            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.font = '700 8.5px "Sarasa Mono SC", monospace';
             ctx.fillStyle = 'rgba(199, 210, 254, 0.92)';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('DBP', bestDbp.x, dbpY);
+            ctx.fillText('DBP', bestDbpCol, Math.min(h - 9, dbpY + 11));
             ctx.restore();
           }
         }
       }
 
-      // Glowing oscilloscope sweep cursor head
-      if (!isStaticReduced && cols > 0 && st.samples[st.cursorCol]?.filled) {
+      // Glowing phosphor sweep cursor head
+      if (cols > 0 && st.samples[st.cursorCol]?.filled) {
         const cur = st.samples[st.cursorCol];
         const cx = st.cursorCol;
         const cyBcg = bcgCenterY - cur.bcg * bcgScaleY;
 
-        // Faint vertical sweep beam
-        const beamGrad = ctx.createLinearGradient(cx - 14, 0, cx + 2, 0);
+        const beamGrad = ctx.createLinearGradient(cx - 16, 0, cx + 2, 0);
         beamGrad.addColorStop(0, 'rgba(0, 245, 184, 0)');
-        beamGrad.addColorStop(1, 'rgba(0, 245, 184, 0.14)');
+        beamGrad.addColorStop(1, 'rgba(0, 245, 184, 0.15)');
         ctx.fillStyle = beamGrad;
-        ctx.fillRect(Math.max(0, cx - 14), 0, 16, h);
+        ctx.fillRect(Math.max(0, cx - 16), 0, 18, h);
 
-        // Bright phosphor dot on BCG cursor
         ctx.save();
         ctx.shadowColor = '#00F5B8';
         ctx.shadowBlur = 14;
@@ -617,7 +607,7 @@ export function BcgMonitorCanvas({
         ctx.restore();
 
         if (splitDual) {
-          const cyBp = bpCenterY - cur.bp * bpScaleY;
+          const cyBp = bpBottomY - cur.bpwd * bpHeight;
           ctx.save();
           ctx.shadowColor = '#38BDF8';
           ctx.shadowBlur = 12;
@@ -629,10 +619,10 @@ export function BcgMonitorCanvas({
         }
       }
 
-      // Channel labels inside monitor glass
-      drawChannelLabel(p.channelBcgLabel, 12, 18, 'rgba(0, 245, 184, 0.92)');
+      // Channel labels
+      drawChannelLabel(p.channelBcgLabel, 12, 18, 'rgba(0, 245, 184, 0.94)');
       if (splitDual) {
-        drawChannelLabel(p.channelBpLabel, 12, Math.round(h * 0.62) + 17, 'rgba(56, 189, 248, 0.92)');
+        drawChannelLabel(p.channelBpLabel, 12, divY + 17, 'rgba(56, 189, 248, 0.94)');
       }
 
       rafId = requestAnimationFrame(renderFrame);
@@ -654,9 +644,8 @@ export function BcgMonitorCanvas({
       }`}
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="Live Ballistocardiogram Monitor" />
-      {/* Subtle CRT / monitor corner calibration ticks */}
       <span className="pointer-events-none absolute right-3 top-2.5 font-mono text-[10px] text-emerald-300/60">
-        25 mm/s · 1.0 mV
+        25 mm/s · 250 Hz
       </span>
     </div>
   );

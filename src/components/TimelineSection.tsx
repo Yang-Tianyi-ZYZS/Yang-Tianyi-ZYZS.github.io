@@ -36,7 +36,7 @@ export function TimelineSection() {
               return (
                 <article
                   key={entry.id}
-                  className={`relative rounded-2xl border p-5 transition-all ${
+                  className={`group relative rounded-2xl border p-5 transition-all ${
                     isNankai
                       ? 'border-amber-500/50 bg-gradient-to-br from-amber-50/90 via-white to-violet-50/70 shadow-md shadow-amber-500/10 dark:border-amber-400/45 dark:from-amber-950/35 dark:via-[#111728] dark:to-violet-950/35'
                       : isCurrent
@@ -46,7 +46,7 @@ export function TimelineSection() {
                 >
                   {/* Timeline Node Dot */}
                   <span
-                    className={`absolute -left-[22px] top-6 flex h-4 w-4 items-center justify-center rounded-full border-2 lg:-left-[32px] ${
+                    className={`absolute -left-[22px] top-6 z-10 flex h-4 w-4 items-center justify-center rounded-full border-2 lg:-left-[32px] ${
                       isNankai
                         ? 'border-amber-400 bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.7)]'
                         : isCurrent
@@ -56,8 +56,10 @@ export function TimelineSection() {
                     aria-hidden="true"
                   />
 
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
+                  {/* Collision-Free Flex Card Layout: Left Text Column | Right Emblem + Meta */}
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                    {/* Left Content Column (always cleanly bounded, never collides with emblem) */}
+                    <div className="min-w-0 flex-1">
                       {/* Category & Special Milestone Badge */}
                       <div className="mb-1.5 flex flex-wrap items-center gap-2">
                         <span
@@ -101,45 +103,65 @@ export function TimelineSection() {
                         {pick(entry.institution)}
                       </h3>
 
-                      {/* Role & Department */}
+                      {/* Major + Degree / Role */}
                       <p className="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-200">
                         {pick(entry.role)}
                       </p>
+
+                      {/* Complete Official Faculty / School Name */}
                       {entry.department && (
-                        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                           {pick(entry.department)}
+                        </p>
+                      )}
+
+                      {/* Proud Milestone Note (strictly inside flex-1 column -> zero overlap!) */}
+                      {entry.note && (
+                        <p className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-200/95">
+                          {pick(entry.note)}
                         </p>
                       )}
                     </div>
 
-                    {/* Optional Location & External Link */}
-                    <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
-                      {entry.location && (
-                        <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 dark:text-slate-400">
-                          <MapPin className="h-3.5 w-3.5" />
-                          {pick(entry.location)}
-                        </span>
-                      )}
-                      {entry.url && (
-                        <a
-                          href={entry.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+                    {/* Right Column: Semi-Transparent Official Emblem + Location/Link Meta */}
+                    <div className="flex shrink-0 items-center justify-between gap-4 border-t border-slate-200/70 pt-3 sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0 dark:border-slate-800/70">
+                      {entry.emblem && (
+                        <div
+                          className="flex h-14 w-24 shrink-0 items-center justify-center sm:h-20 sm:w-28 lg:h-22 lg:w-32"
+                          aria-hidden="true"
                         >
-                          <span>{t.timeline.visitLink}</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
+                          <img
+                            src={entry.emblem}
+                            alt=""
+                            loading="lazy"
+                            className="max-h-full max-w-full select-none object-contain opacity-[0.28] transition-opacity duration-300 group-hover:opacity-[0.48] dark:opacity-[0.34] dark:group-hover:opacity-[0.55]"
+                          />
+                        </div>
+                      )}
+
+                      {(entry.location || entry.url) && (
+                        <div className="flex shrink-0 flex-col items-end gap-1.5 sm:w-32">
+                          {entry.location && (
+                            <span className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+                              <MapPin className="h-3.5 w-3.5 shrink-0" />
+                              <span>{pick(entry.location)}</span>
+                            </span>
+                          )}
+                          {entry.url && (
+                            <a
+                              href={entry.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+                            >
+                              <span>{t.timeline.visitLink}</span>
+                              <ExternalLink className="h-3 w-3 shrink-0" />
+                            </a>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
-
-                  {/* Special proud milestone note (e.g., Nankai High School motto) */}
-                  {entry.note && (
-                    <p className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-200/95">
-                      {pick(entry.note)}
-                    </p>
-                  )}
                 </article>
               );
             })}

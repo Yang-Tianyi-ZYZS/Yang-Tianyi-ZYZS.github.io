@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', 'Noto Sans SC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-sans: 'Sarasa UI SC', 'Sarasa Gothic SC', 'Sarasa UI J', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Sarasa Mono SC', 'Sarasa Mono J', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Clinical Paper Light palette */
     --bg-primary: #f6f8fb;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Activity, ArrowRight, Crosshair, FileText, Pause, Play, RotateCcw } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useLocale } from '../i18n/LocaleContext';
@@ -16,27 +16,18 @@ export function MobileMonitorHero({ onOpenCv }: MobileMonitorHeroProps) {
   const [showMarkers, setShowMarkers] = useState(true);
   const [replayTrigger, setReplayTrigger] = useState(0);
   const [pulseActive, setPulseActive] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const [telemetry, setTelemetry] = useState<TelemetrySnapshot>({
-    bpm: 68,
-    jjMs: 882,
+    bpm: 72,
+    jjMs: 832,
     sbp: 118,
     dbp: 76,
     sqi: 98.4,
     beatCount: 0,
   });
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
   const handleJPeakPulse = useCallback(() => {
     setPulseActive(true);
-    window.setTimeout(() => setPulseActive(false), 300);
+    window.setTimeout(() => setPulseActive(false), 280);
   }, []);
 
   const handleReplay = () => {
@@ -67,13 +58,13 @@ export function MobileMonitorHero({ onOpenCv }: MobileMonitorHeroProps) {
           </div>
         </div>
 
-        {/* Dedicated Compact Vertical Single-Channel BCG Monitor Card */}
+        {/* Dedicated Compact Vertical Single-Channel Real BCG Monitor Card */}
         <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#07101c] p-3 text-slate-100 shadow-xl ring-1 ring-emerald-500/20">
           {/* Status Row */}
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-emerald-300">
               <Activity className="h-3.5 w-3.5" />
-              <span>BCG MONITOR</span>
+              <span>BCG // BPWD</span>
             </div>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium ${
@@ -95,14 +86,13 @@ export function MobileMonitorHero({ onOpenCv }: MobileMonitorHeroProps) {
             </span>
           </div>
 
-          {/* Crisp Single-Channel High-Contrast BCG Canvas */}
+          {/* Crisp Single-Channel Real 250 Hz BCG Canvas */}
           <BcgMonitorCanvas
             mode="mobile"
             dualChannel={false}
             showMarkers={showMarkers}
             frozen={frozen}
             replayTrigger={replayTrigger}
-            reducedMotion={reducedMotion}
             onTelemetry={setTelemetry}
             onJPeakPulse={handleJPeakPulse}
             channelBcgLabel={t.hero.channelBcg}
@@ -190,7 +180,7 @@ export function MobileMonitorHero({ onOpenCv }: MobileMonitorHeroProps) {
           </div>
         </div>
 
-        {/* Concise Bio + Icon Links + Primary CTAs (fits cleanly above the fold) */}
+        {/* Concise Bio + Icon Links + Primary CTAs */}
         <p className="px-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           {pick(PROFILE.bio)}
         </p>

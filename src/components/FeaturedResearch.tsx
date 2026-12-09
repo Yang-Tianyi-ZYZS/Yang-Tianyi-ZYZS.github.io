@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, FileCheck2, Star } from 'lucide-react';
+import { Check, Copy, ExternalLink, Star } from 'lucide-react';
 import {
   FEATURED_PUBLICATIONS,
   formatBiblio,
@@ -41,6 +41,7 @@ export function FeaturedResearch() {
           {FEATURED_PUBLICATIONS.map((pub) => {
             const biblio = formatBiblio(pub);
             const isCopied = copiedId === pub.id;
+            const paperHref = pub.oaUrl ?? `https://doi.org/${pub.doi}`;
             return (
               <article
                 key={pub.id}
@@ -54,7 +55,7 @@ export function FeaturedResearch() {
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                       <Star className="h-3 w-3 fill-current" />
-                      {t.featured.orcidStarBadge} #{pub.featuredRank}
+                      {t.featured.starBadge} #{pub.featuredRank}
                     </span>
                     <span className="inline-flex items-center rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                       {t.featured.firstAuthorBadge}
@@ -65,10 +66,10 @@ export function FeaturedResearch() {
                     </span>
                   </div>
 
-                  {/* Paper Title (verbatim English academic title) */}
+                  {/* Paper Title (clicks directly to paper) */}
                   <h3 className="text-base font-bold leading-snug text-slate-900 lg:text-lg dark:text-slate-50">
                     <a
-                      href={`https://doi.org/${pub.doi}`}
+                      href={paperHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-300"
@@ -117,7 +118,7 @@ export function FeaturedResearch() {
                   </div>
                 </div>
 
-                {/* Actions */}
+                {/* Actions: Clean DOI + Copy BibTeX */}
                 <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-3.5 dark:border-slate-800/80">
                   <a
                     href={`https://doi.org/${pub.doi}`}
@@ -128,18 +129,6 @@ export function FeaturedResearch() {
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span>{t.featured.viewDoi}</span>
                   </a>
-
-                  {pub.oaUrl && (
-                    <a
-                      href={pub.oaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
-                    >
-                      <FileCheck2 className="h-3.5 w-3.5" />
-                      <span>{t.featured.openAccess}</span>
-                    </a>
-                  )}
 
                   <button
                     type="button"
