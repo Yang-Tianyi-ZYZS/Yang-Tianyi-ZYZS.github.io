@@ -103,7 +103,7 @@ export function PublicationsSection() {
         pub.title,
         pub.venue,
         pub.authors.join(' '),
-        pub.doi,
+        pub.doi ?? '',
         pub.tags.join(' '),
         String(pub.year),
       ]
@@ -206,7 +206,7 @@ export function PublicationsSection() {
               const bibtex = generateBibtex(pub);
               const isOpen = openBibtexId === pub.id;
               const isCopied = copiedId === pub.id;
-              const paperHref = pub.oaUrl ?? `https://doi.org/${pub.doi}`;
+              const paperHref = pub.oaUrl ?? (pub.doi ? `https://doi.org/${pub.doi}` : undefined);
 
               return (
                 <article
@@ -251,14 +251,18 @@ export function PublicationsSection() {
 
                       {/* Title clicks directly to full paper */}
                       <h3 className="text-sm font-bold leading-snug text-slate-900 lg:text-base dark:text-slate-100">
-                        <a
-                          href={paperHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-300"
-                        >
-                          {pub.title}
-                        </a>
+                        {paperHref ? (
+                          <a
+                            href={paperHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-300"
+                          >
+                            {pub.title}
+                          </a>
+                        ) : (
+                          pub.title
+                        )}
                       </h3>
 
                       {/* Authors */}
@@ -283,9 +287,11 @@ export function PublicationsSection() {
                           {pub.venue}
                         </span>
                         {biblio ? ` · ${biblio}` : ''}
-                        <span className="ml-2 font-mono text-[11px] text-slate-400">
-                          DOI: {pub.doi}
-                        </span>
+                        {pub.doi && (
+                          <span className="ml-2 font-mono text-[11px] text-slate-400">
+                            DOI: {pub.doi}
+                          </span>
+                        )}
                       </p>
 
                       {/* Concise Localized Highlight */}
@@ -295,6 +301,7 @@ export function PublicationsSection() {
                     </div>
 
                     {/* Streamlined Action Buttons: ONLY DOI + BibTeX */}
+                    {pub.doi && (
                     <div className="flex shrink-0 items-center gap-2 lg:self-start">
                       <a
                         href={`https://doi.org/${pub.doi}`}
@@ -319,6 +326,7 @@ export function PublicationsSection() {
                         )}
                       </button>
                     </div>
+                    )}
                   </div>
 
                   {/* Expandable BibTeX Drawer with 1-click Copy */}
