@@ -333,6 +333,21 @@ export const FEATURED_PUBLICATIONS = PUBLICATIONS.filter(
   (p): p is Publication & { featuredRank: 1 | 2 } => p.featuredRank !== null
 ).sort((a, b) => a.featuredRank - b.featuredRank);
 
+const CV_EXTRA_REPRESENTATIVE_IDS = ['yuan-2026-measurement', 'yuan-2024-bmc-psychiatry'] as const;
+
+/** Starred works first, then the two additional CV representative papers. Homepage list is unchanged. */
+export const CV_REPRESENTATIVE_PUBLICATIONS: Publication[] = [
+  ...FEATURED_PUBLICATIONS,
+  ...CV_EXTRA_REPRESENTATIVE_IDS.map((id) => {
+    const pub = PUBLICATIONS.find((item) => item.id === id);
+    if (!pub) throw new Error(`Missing CV representative publication: ${id}`);
+    return pub;
+  }).filter((pub) => !FEATURED_PUBLICATIONS.some((featured) => featured.id === pub.id)),
+];
+
+export const CV_OTHER_PEER_REVIEWED_COUNT =
+  PUBLICATIONS.length - CV_REPRESENTATIVE_PUBLICATIONS.length;
+
 export function isOwnerAuthor(name: string): boolean {
   const normalized = name.trim().toLowerCase();
   return normalized === 'tianyi yang' || normalized === 'tian-yi yang';
