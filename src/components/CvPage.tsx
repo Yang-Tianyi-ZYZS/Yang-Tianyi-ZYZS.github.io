@@ -156,6 +156,12 @@ export function CvPage({ onBackHome }: CvPageProps) {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="cv-print-section mt-7">
+            <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
+              {t.cv.sectionSkills}
+            </h2>
             <p className="mt-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               {t.cv.skillsLine}
             </p>
