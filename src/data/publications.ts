@@ -159,9 +159,9 @@ export const PUBLICATIONS: Publication[] = [
     topic: 'digital-health',
     tags: ['EEG', 'GLMM', 'Poster'],
     highlight: {
-      zh: '2025 年 12 月于日本大阪举行的日本 BMI 研究会海报发表。公开检索未见 DOI 或正式论文集条目。',
-      en: 'Poster at the Japan BMI Workshop, Osaka, December 2025. No public DOI or proceedings entry was found.',
-      ja: '2025年12月、大阪で開催された日本BMI研究会のポスター発表。公開検索では DOI と正式な論文集項目は見つからなかった。',
+      zh: '2025 年 12 月于日本大阪举行的日本 BMI 研究会海报发表。',
+      en: 'Poster at the Japan BMI Workshop, Osaka, December 2025.',
+      ja: '2025年12月、大阪で開催された日本BMI研究会のポスター発表。',
     },
   },
   {
@@ -179,9 +179,9 @@ export const PUBLICATIONS: Publication[] = [
     topic: 'digital-health',
     tags: ['EEG', 'CNN', 'Oral'],
     highlight: {
-      zh: '2025 年 9 月于日本千叶举行的该研讨会口头发表。公开程序需密码，未见 DOI。',
-      en: 'Oral presentation at the September 2025 symposium in Chiba. The public program is access-restricted and no DOI was found.',
-      ja: '2025年9月、千葉で開催された同シンポジウムの口頭発表。公開プログラムは制限付きで、DOI は確認できなかった。',
+      zh: '2025 年 9 月于日本千叶举行的该研讨会口头发表。',
+      en: 'Oral presentation at the September 2025 symposium in Chiba.',
+      ja: '2025年9月、千葉で開催された同シンポジウムの口頭発表。',
     },
   },
   {
