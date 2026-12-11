@@ -110,6 +110,7 @@ export interface UiDictionary {
     sectionEmployment: string;
     sectionEducation: string;
     sectionResearch: string;
+    sectionSkills: string;
     skillsLine: string;
     sectionFeatured: string;
     otherPeerReviewed: string;
@@ -231,6 +232,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sectionEmployment: '工作经历',
       sectionEducation: '教育背景',
       sectionResearch: '研究方向',
+      sectionSkills: '技能',
       skillsLine: '语言：中英日；数据分析、信号处理、嵌入式开发、PCB 开发',
       sectionFeatured: '代表作',
       otherPeerReviewed: '等 {n} 篇经过同行评议的论文',
@@ -353,6 +355,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sectionEmployment: 'Employment',
       sectionEducation: 'Education',
       sectionResearch: 'Research Focus',
+      sectionSkills: 'Skills',
       skillsLine:
         'Languages: Chinese, English, Japanese; data analysis, signal processing, embedded development, PCB design',
       sectionFeatured: 'Representative works',
@@ -474,6 +477,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
       sectionEmployment: '職歴',
       sectionEducation: '学歴',
       sectionResearch: '研究領域',
+      sectionSkills: 'スキル',
       skillsLine: '言語：中・英・日；データ分析、信号処理、組込み開発、PCB設計',
       sectionFeatured: '代表論文',
       otherPeerReviewed: 'ほか査読付き論文 {n} 篇',
