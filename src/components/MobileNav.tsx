@@ -70,8 +70,8 @@ export function MobileBottomDock({ activeSection, onOpenCv }: MobileBottomDockPr
   const tabs = [
     { id: 'monitor', label: t.nav.monitor, icon: Activity, href: '#monitor' },
     { id: 'about', label: t.nav.about, icon: User, href: '#about' },
-    { id: 'publications', label: t.nav.publications, icon: BookOpen, href: '#publications' },
     { id: 'timeline', label: t.nav.timeline, icon: GraduationCap, href: '#timeline' },
+    { id: 'publications', label: t.nav.publications, icon: BookOpen, href: '#publications' },
   ];
 
   return (
@@ -84,7 +84,7 @@ export function MobileBottomDock({ activeSection, onOpenCv }: MobileBottomDockPr
           const Icon = tab.icon;
           const isActive =
             activeSection === tab.id ||
-            (tab.id === 'publications' && activeSection === 'featured');
+            (tab.id === 'about' && activeSection === 'featured');
           return (
             <a
               key={tab.id}

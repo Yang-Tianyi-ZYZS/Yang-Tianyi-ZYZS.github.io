@@ -23,8 +23,8 @@ export function DesktopNav({ activeSection, onOpenCv }: DesktopNavProps) {
     { id: 'monitor', label: t.nav.monitor },
     { id: 'about', label: t.nav.about },
     { id: 'featured', label: t.nav.featured },
-    { id: 'publications', label: t.nav.publications },
     { id: 'timeline', label: t.nav.timeline },
+    { id: 'publications', label: t.nav.publications },
     { id: 'contact', label: t.nav.contact },
   ];
 

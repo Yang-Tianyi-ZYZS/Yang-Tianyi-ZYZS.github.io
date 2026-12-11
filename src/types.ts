@@ -55,7 +55,7 @@ export interface ResearchArea {
   code: string;
   title: LocalizedText;
   summary: LocalizedText;
-  keywords: string[];
+  keywords: LocalizedText[];
 }
 
 export type SocialIconKey = 'orcid' | 'researchgate' | 'github' | 'lab' | 'email';

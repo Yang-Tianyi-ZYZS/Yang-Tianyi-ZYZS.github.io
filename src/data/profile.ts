@@ -44,7 +44,13 @@ export const PROFILE = {
     en: 'Chiba, Japan',
     ja: '千葉県・日本',
   } satisfies LocalizedText,
-  keywords: ['Ballistocardiogram', 'Signal Processing', 'Cardiovascular Monitoring', 'Biomedical Engineering'],
+  skills: [
+    { zh: '心冲击图', en: 'Ballistocardiogram', ja: '心弾動図' },
+    { zh: '信号处理', en: 'Signal Processing', ja: '信号処理' },
+    { zh: '心血管监测', en: 'Cardiovascular Monitoring', ja: '心血管モニタリング' },
+    { zh: '生物医学工程', en: 'Biomedical Engineering', ja: '生体医工学' },
+    { zh: 'PCB 设计', en: 'PCB design', ja: 'PCB設計' },
+  ] satisfies LocalizedText[],
 };
 
 export const SOCIAL_LINKS: SocialLink[] = [
@@ -120,7 +126,12 @@ export const RESEARCH_AREAS: ResearchArea[] = [
       en: 'Addressing morphological variability in non-invasive BCG signals through high-precision feature extraction (H-I-J-K-L) and BCG-mechanism-based blood pressure waveform decomposition (BPWD) for everyday cardiovascular monitoring.',
       ja: '非侵襲心弾動図（BCG）の波形変動性に対し、高精度な特徴成分（H-I-J-K-L）抽出およびBCGメカニズムに基づく血圧波形分解（BPWD）を研究し、日常的な心血管モニタリングの実現を目指しています。',
     },
-    keywords: ['BCG', 'BPWD', 'Blood Pressure', 'H-I-J-K-L'],
+    keywords: [
+      { zh: 'BCG', en: 'BCG', ja: 'BCG' },
+      { zh: 'BPWD', en: 'BPWD', ja: 'BPWD' },
+      { zh: '血压', en: 'Blood Pressure', ja: '血圧' },
+      { zh: 'H-I-J-K-L', en: 'H-I-J-K-L', ja: 'H-I-J-K-L' },
+    ],
   },
   {
     id: 'radar',
@@ -135,7 +146,11 @@ export const RESEARCH_AREAS: ResearchArea[] = [
       en: 'Developing signal quality indexes (SQI) and sub-range bin selection strategies for millimeter-wave radar to enhance robust non-contact heart rate estimation across measurement distances.',
       ja: 'ミリ波レーダ計測における信号品質指標（SQI）とサブレンジビン選択手法を設計し、計測距離の影響を抑えた高精度な非接触心拍推定を実現します。',
     },
-    keywords: ['mmWave Radar', 'SQI', 'Non-Contact HR'],
+    keywords: [
+      { zh: '毫米波雷达', en: 'mmWave Radar', ja: 'ミリ波レーダ' },
+      { zh: 'SQI', en: 'SQI', ja: 'SQI' },
+      { zh: '非接触心率', en: 'Non-Contact HR', ja: '非接触心拍' },
+    ],
   },
   {
     id: 'digital-health',
@@ -150,7 +165,12 @@ export const RESEARCH_AREAS: ResearchArea[] = [
       en: 'Modeling mobile home monitoring for behavioral and psychological symptoms of dementia (BPSD) and objective single-channel EEG evaluation for 3D interactive reminiscence therapy.',
       ja: '認知症の行動・心理症状（BPSD）の在宅モバイルモニタリングモデルや、単一チャネル脳波（EEG）による3D対話型回想法の客観的評価を研究しています。',
     },
-    keywords: ['BPSD', 'Single-Channel EEG', 'Home Monitoring', 'Dementia Care'],
+    keywords: [
+      { zh: 'BPSD', en: 'BPSD', ja: 'BPSD' },
+      { zh: '单通道脑电', en: 'Single-Channel EEG', ja: '単一チャネル脳波' },
+      { zh: '居家监测', en: 'Home Monitoring', ja: '在宅モニタリング' },
+      { zh: '痴呆照护', en: 'Dementia Care', ja: '認知症ケア' },
+    ],
   },
   {
     id: 'mrept',
@@ -165,6 +185,11 @@ export const RESEARCH_AREAS: ResearchArea[] = [
       en: 'Combining Physics-Informed Neural Networks (PINN) and Reconstruction Error Compensation Networks (REC-NN) to improve low-SNR Magnetic Resonance Electrical Properties Tomography (MREPT).',
       ja: '物理情報ニューラルネットワーク（PINN）および再構成誤差補償ネットワーク（REC-NN）を用い、低SNR環境下におけるMREPTの高精度再構成に取り組みました。',
     },
-    keywords: ['MREPT', 'PINN', 'REC-NN', 'MRI'],
+    keywords: [
+      { zh: 'MREPT', en: 'MREPT', ja: 'MREPT' },
+      { zh: 'PINN', en: 'PINN', ja: 'PINN' },
+      { zh: 'REC-NN', en: 'REC-NN', ja: 'REC-NN' },
+      { zh: 'MRI', en: 'MRI', ja: 'MRI' },
+    ],
   },
 ];
