@@ -55,7 +55,7 @@ function SiteShell() {
   // Track visible section for desktop nav & mobile bottom dock highlighting
   useEffect(() => {
     if (route !== 'home') return;
-    const ids = ['monitor', 'about', 'featured', 'publications', 'timeline', 'contact'];
+    const ids = ['monitor', 'about', 'featured', 'timeline', 'publications', 'contact'];
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -117,8 +117,8 @@ function SiteShell() {
 
         <AboutSection />
         <FeaturedResearch />
-        <PublicationsSection />
         <TimelineSection />
+        <PublicationsSection />
         <ContactSection onOpenCv={openCv} />
       </main>
 

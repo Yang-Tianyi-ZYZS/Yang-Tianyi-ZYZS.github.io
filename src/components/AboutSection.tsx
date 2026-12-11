@@ -46,12 +46,12 @@ export function AboutSection() {
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {PROFILE.keywords.map((kw) => (
+              {PROFILE.skills.map((skill) => (
                 <span
-                  key={kw}
+                  key={skill.en}
                   className="rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/90 dark:text-emerald-300"
                 >
-                  {kw}
+                  {pick(skill)}
                 </span>
               ))}
             </div>
@@ -100,10 +100,10 @@ export function AboutSection() {
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {area.keywords.map((kw) => (
                     <span
-                      key={kw}
+                      key={kw.en}
                       className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:bg-slate-800/90 dark:text-slate-300"
                     >
-                      {kw}
+                      {pick(kw)}
                     </span>
                   ))}
                 </div>
