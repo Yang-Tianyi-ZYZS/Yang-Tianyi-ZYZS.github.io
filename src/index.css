@@ -108,58 +108,88 @@
   animation: pulse-j 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Clean print stylesheet for standalone CV page */
+/* Print stylesheet for the standalone CV. Screen theme is unchanged. */
 @media print {
   @page {
     size: A4;
-    margin: 14mm 15mm;
+    margin: 12mm 14mm;
   }
 
   html,
   body,
+  #root,
   .dark,
-  .light {
+  .light,
+  .telemetry-bg {
     background: #ffffff !important;
-    color: #0f172a !important;
-    font-size: 10.5pt !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background-image: none !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
   }
 
   .no-print {
     display: none !important;
   }
 
+  .telemetry-bg,
+  .telemetry-bg > .min-h-screen {
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
+  .telemetry-bg main {
+    padding-top: 0 !important;
+    max-width: none !important;
+  }
+
   .cv-print-sheet {
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
     background: #ffffff !important;
-    color: #0f172a !important;
+    background-image: none !important;
+    color: #111111 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
   }
 
+  .cv-print-sheet,
   .cv-print-sheet * {
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+    color: #111111 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #d1d5db !important;
   }
 
-  .cv-print-sheet .cv-print-muted {
-    color: #475569 !important;
+  .cv-print-sheet {
+    background: #ffffff !important;
   }
 
-  .cv-print-sheet .cv-print-badge {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
+  .cv-print-sheet .cv-print-muted,
+  .cv-print-sheet a {
+    color: #333333 !important;
   }
 
-  .cv-print-section {
-    break-inside: avoid-page;
+  .cv-print-sheet a {
+    text-decoration: underline !important;
   }
 
-  a {
-    text-decoration: none !important;
+  .cv-print-section,
+  .cv-print-sheet section,
+  .cv-print-sheet li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cv-print-sheet section {
+    margin-top: 10pt !important;
   }
 }
