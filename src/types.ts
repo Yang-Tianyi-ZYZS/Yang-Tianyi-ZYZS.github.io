@@ -23,7 +23,8 @@ export interface Publication {
   volume?: string;
   issue?: string;
   pages?: string;
-  doi: string;
+  /** Omit when no public DOI exists. Do not invent one. */
+  doi?: string;
   oaUrl?: string;
   featuredRank: 1 | 2 | null;
   isFirstAuthor: boolean;

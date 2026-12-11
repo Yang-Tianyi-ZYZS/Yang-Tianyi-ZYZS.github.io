@@ -183,7 +183,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     publications: {
       eyebrow: '03 / FULL PUBLICATIONS',
       title: '完整学术论文',
-      subtitle: '共收录 11 篇同行评审期刊与国际学术会议论文，点击标题即可直达原文',
+      subtitle: '共收录 14 篇同行评审期刊与学术会议论文。有 DOI 的条目可从标题打开原文',
       searchPlaceholder: '搜索标题、作者、期刊或关键词...',
       filterAll: '全部',
       filterFeatured: '星标',
@@ -305,7 +305,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     publications: {
       eyebrow: '03 / FULL PUBLICATIONS',
       title: 'Full Publications',
-      subtitle: '11 peer-reviewed journal articles and international conference papers — click any title to open the paper',
+      subtitle: '14 peer-reviewed journal and conference papers. Titles with a DOI open the paper',
       searchPlaceholder: 'Filter by title, author, venue, or keyword...',
       filterAll: 'All',
       filterFeatured: 'Starred',
@@ -427,7 +427,7 @@ export const TRANSLATIONS: Record<Locale, UiDictionary> = {
     publications: {
       eyebrow: '03 / FULL PUBLICATIONS',
       title: '学術論文一覧',
-      subtitle: '査読付き学術誌および国際会議論文 全 11 編（タイトルから論文ページへ移動できます）',
+      subtitle: '査読付き学術誌および学会論文 全 14 編。DOI のある題名から論文ページへ移動できます',
       searchPlaceholder: 'タイトル・著者・論文誌・キーワードで検索...',
       filterAll: 'すべて',
       filterFeatured: '主要論文',

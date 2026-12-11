@@ -280,15 +280,17 @@ export function CvPage({ onBackHome }: CvPageProps) {
                   ))}
                   . {pub.title}. <span className="italic">{pub.venue}</span>
                   {formatBiblio(pub) ? `, ${formatBiblio(pub)}` : ''}, {pub.year}.{' '}
-                  <a
-                    href={`https://doi.org/${pub.doi}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-0.5 font-mono text-[11px] text-sky-700 hover:underline dark:text-sky-300"
-                  >
-                    <span>https://doi.org/{pub.doi}</span>
-                    <ExternalLink className="no-print h-2.5 w-2.5" />
-                  </a>
+                  {pub.doi && (
+                    <a
+                      href={`https://doi.org/${pub.doi}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-0.5 font-mono text-[11px] text-sky-700 hover:underline dark:text-sky-300"
+                    >
+                      <span>https://doi.org/{pub.doi}</span>
+                      <ExternalLink className="no-print h-2.5 w-2.5" />
+                    </a>
+                  )}
                 </li>
               ))}
             </ol>
