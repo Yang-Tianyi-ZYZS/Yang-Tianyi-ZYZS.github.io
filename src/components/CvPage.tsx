@@ -1,9 +1,9 @@
-import { ArrowLeft, Award, ExternalLink, Moon, Printer, Star, Sun } from 'lucide-react';
+import { ArrowLeft, ExternalLink, MapPin, Moon, Printer, Sun } from 'lucide-react';
 import { TIMELINE_ENTRIES } from '../data/education';
 import { PROFILE, RESEARCH_AREAS, SOCIAL_LINKS } from '../data/profile';
 import {
-  FEATURED_PUBLICATIONS,
-  PUBLICATIONS,
+  CV_OTHER_PEER_REVIEWED_COUNT,
+  CV_REPRESENTATIVE_PUBLICATIONS,
   formatBiblio,
   isOwnerAuthor,
 } from '../data/publications';
@@ -29,8 +29,6 @@ export function CvPage({ onBackHome }: CvPageProps) {
 
   const employment = TIMELINE_ENTRIES.filter((e) => e.category === 'employment');
   const education = TIMELINE_ENTRIES.filter((e) => e.category === 'education');
-  const journals = PUBLICATIONS.filter((p) => p.type === 'journal');
-  const conferences = PUBLICATIONS.filter((p) => p.type === 'conference');
 
   return (
     <div className="min-h-screen pb-16">
@@ -158,6 +156,9 @@ export function CvPage({ onBackHome }: CvPageProps) {
                 </div>
               ))}
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+              {t.cv.skillsLine}
+            </p>
           </section>
 
           {/* Employment */}
@@ -195,48 +196,50 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </h2>
             <div className="mt-3 flex flex-col gap-3.5">
               {education.map((item) => {
-                const isNankai = item.highlight === 'nankai';
                 const motto = item.motto ?? item.note;
                 return (
                   <div
                     key={item.id}
-                    className={`flex flex-col justify-between gap-1 rounded-xl sm:flex-row sm:items-baseline ${
-                      isNankai
-                        ? 'border border-amber-500/35 bg-amber-50/70 p-3 dark:border-amber-400/30 dark:bg-amber-950/25'
-                        : ''
-                    }`}
+                    className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline"
                   >
                     <div>
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                         <span>{pick(item.institution)}</span>
                         {motto && (
-                          <span
-                            className={`text-xs font-medium ${
-                              isNankai
-                                ? 'text-amber-900 dark:text-amber-200/95'
-                                : item.id.startsWith('seu')
-                                  ? 'text-[#1B5E32] dark:text-[#9DDBB0]'
-                                  : 'text-[#7E1B2D] dark:text-[#F0B4C0]'
-                            }`}
-                          >
+                          <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                             {pick(motto)}
                           </span>
                         )}
-                        {!isNankai && (
+                        {item.highlight !== 'nankai' && (
                           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                             {pick(item.role)}
-                          </span>
-                        )}
-                        {isNankai && item.badge && (
-                          <span className="cv-print-badge inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
-                            <Award className="h-3 w-3" />
-                            {pick(item.badge)}
                           </span>
                         )}
                       </div>
                       {item.department && (
                         <div className="cv-print-muted mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                           {pick(item.department)}
+                        </div>
+                      )}
+                      {(item.location || item.url) && (
+                        <div className="cv-print-muted mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                          {item.location && (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="h-3 w-3 shrink-0" />
+                              {pick(item.location)}
+                            </span>
+                          )}
+                          {item.url && (
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-emerald-700 hover:underline dark:text-emerald-300"
+                            >
+                              {t.timeline.visitLink}
+                              <ExternalLink className="no-print h-3 w-3" />
+                            </a>
+                          )}
                         </div>
                       )}
                     </div>
@@ -249,79 +252,27 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </div>
           </section>
 
-          {/* Featured / Starred Publications (no ORCID prefix) */}
+          {/* Representative works only; the rest are counted, not listed */}
           <section className="cv-print-section mt-7">
-            <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-amber-700 dark:border-slate-800 dark:text-amber-300">
+            <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
               {t.cv.sectionFeatured}
             </h2>
-            <ol className="mt-3 flex flex-col gap-3">
-              {FEATURED_PUBLICATIONS.map((pub) => (
-                <li
-                  key={pub.id}
-                  className="rounded-xl border border-amber-500/25 bg-amber-50/40 p-3 text-xs leading-relaxed dark:border-amber-400/25 dark:bg-amber-950/20"
-                >
-                  <div className="flex items-start gap-2">
-                    <Star className="mt-0.5 h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-500" />
-                    <div>
-                      <div className="font-bold text-slate-900 dark:text-slate-100">{pub.title}</div>
-                      <div className="mt-0.5 text-slate-600 dark:text-slate-300">
-                        {pub.authors.map((a, idx) => (
-                          <span key={`${pub.id}-${a}`}>
-                            {idx > 0 && ', '}
-                            {isOwnerAuthor(a) ? (
-                              <strong className="font-semibold text-slate-950 dark:text-emerald-300">
-                                {a}
-                              </strong>
-                            ) : (
-                              a
-                            )}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="cv-print-muted mt-0.5 text-slate-500 dark:text-slate-400">
-                        <span className="italic">{pub.venue}</span>, {pub.year}
-                        {formatBiblio(pub) ? `, ${formatBiblio(pub)}` : ''}. DOI:{' '}
-                        <a
-                          href={`https://doi.org/${pub.doi}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline"
-                        >
-                          {pub.doi}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* Peer-Reviewed Journal Articles */}
-          <section className="mt-7">
-            <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
-              {t.cv.sectionJournals} ({journals.length})
-            </h2>
             <ol className="mt-3 flex flex-col gap-2.5">
-              {journals.map((pub, idx) => (
+              {CV_REPRESENTATIVE_PUBLICATIONS.map((pub) => (
                 <li key={pub.id} className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                  <span className="mr-1.5 font-mono font-semibold text-slate-400">
-                    [J{journals.length - idx}]
-                  </span>
-                  {pub.authors.map((a, i) => (
-                    <span key={`${pub.id}-${a}`}>
-                      {i > 0 && ', '}
-                      {isOwnerAuthor(a) ? (
+                  {pub.authors.map((author, idx) => (
+                    <span key={`${pub.id}-${author}`}>
+                      {idx > 0 && ', '}
+                      {isOwnerAuthor(author) ? (
                         <strong className="font-semibold text-slate-950 dark:text-emerald-300">
-                          {a}
+                          {author}
                         </strong>
                       ) : (
-                        a
+                        author
                       )}
                     </span>
                   ))}
-                  . &ldquo;{pub.title}.&rdquo;{' '}
-                  <span className="italic font-medium">{pub.venue}</span>
+                  . {pub.title}. <span className="italic">{pub.venue}</span>
                   {formatBiblio(pub) ? `, ${formatBiblio(pub)}` : ''}, {pub.year}.{' '}
                   <a
                     href={`https://doi.org/${pub.doi}`}
@@ -329,52 +280,15 @@ export function CvPage({ onBackHome }: CvPageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-0.5 font-mono text-[11px] text-sky-700 hover:underline dark:text-sky-300"
                   >
-                    <span>doi:{pub.doi}</span>
+                    <span>https://doi.org/{pub.doi}</span>
                     <ExternalLink className="no-print h-2.5 w-2.5" />
                   </a>
                 </li>
               ))}
             </ol>
-          </section>
-
-          {/* Conference Proceedings */}
-          <section className="mt-7">
-            <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
-              {t.cv.sectionConferences} ({conferences.length})
-            </h2>
-            <ol className="mt-3 flex flex-col gap-2.5">
-              {conferences.map((pub, idx) => (
-                <li key={pub.id} className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                  <span className="mr-1.5 font-mono font-semibold text-slate-400">
-                    [C{conferences.length - idx}]
-                  </span>
-                  {pub.authors.map((a, i) => (
-                    <span key={`${pub.id}-${a}`}>
-                      {i > 0 && ', '}
-                      {isOwnerAuthor(a) ? (
-                        <strong className="font-semibold text-slate-950 dark:text-emerald-300">
-                          {a}
-                        </strong>
-                      ) : (
-                        a
-                      )}
-                    </span>
-                  ))}
-                  . &ldquo;{pub.title}.&rdquo;{' '}
-                  <span className="italic font-medium">{pub.venue}</span>
-                  {formatBiblio(pub) ? `, ${formatBiblio(pub)}` : ''}, {pub.year}.{' '}
-                  <a
-                    href={`https://doi.org/${pub.doi}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-0.5 font-mono text-[11px] text-sky-700 hover:underline dark:text-sky-300"
-                  >
-                    <span>doi:{pub.doi}</span>
-                    <ExternalLink className="no-print h-2.5 w-2.5" />
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">
+              {t.cv.otherPeerReviewed.replace('{n}', String(CV_OTHER_PEER_REVIEWED_COUNT))}
+            </p>
           </section>
 
           {/* Clean Footer (no ORCID data-source disclaimer) */}
