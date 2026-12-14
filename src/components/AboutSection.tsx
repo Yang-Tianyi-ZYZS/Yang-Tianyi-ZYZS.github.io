@@ -1,4 +1,5 @@
-import { Activity, Cpu, HeartPulse, Radio } from 'lucide-react';
+import { HeartPulse, Magnet, Radio } from 'lucide-react';
+import { DigitalHealthIcon } from './SiteIcons';
 import { PROFILE, RESEARCH_AREAS } from '../data/profile';
 import { useLocale } from '../i18n/LocaleContext';
 import type { ResearchTopic } from '../types';
@@ -10,9 +11,9 @@ function TopicIcon({ id }: { id: ResearchTopic }) {
     case 'radar':
       return <Radio className="h-5 w-5" />;
     case 'mrept':
-      return <Cpu className="h-5 w-5" />;
+      return <Magnet className="h-5 w-5" />;
     default:
-      return <Activity className="h-5 w-5" />;
+      return <DigitalHealthIcon className="h-5 w-5" />;
   }
 }
 

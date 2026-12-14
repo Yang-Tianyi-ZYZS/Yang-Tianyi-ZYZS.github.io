@@ -1,4 +1,5 @@
-import { Activity, BookOpen, FileText, GraduationCap, Moon, Sun, User } from 'lucide-react';
+import { BookOpen, FileText, GraduationCap, Moon, Sun, User } from 'lucide-react';
+import { BcgBeatIcon } from './SiteIcons';
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';
 import type { Locale } from '../types';
@@ -17,7 +18,7 @@ export function MobileTopBar() {
     <header className="no-print fixed inset-x-0 top-0 z-40 flex h-13 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md lg:hidden dark:border-slate-800/85 dark:bg-[#060b12]/90">
       <a href="#monitor" className="flex items-center gap-2">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
-          <Activity className="h-3.5 w-3.5" />
+          <BcgBeatIcon className="h-3.5 w-3.5" />
         </span>
         <span className="font-mono text-xs font-bold tracking-tight text-slate-900 dark:text-slate-100">
           YANG.TY // BCG
@@ -68,7 +69,7 @@ export function MobileBottomDock({ activeSection, onOpenCv }: MobileBottomDockPr
   const { t } = useLocale();
 
   const tabs = [
-    { id: 'monitor', label: t.nav.monitor, icon: Activity, href: '#monitor' },
+    { id: 'monitor', label: t.nav.monitor, icon: BcgBeatIcon, href: '#monitor' },
     { id: 'about', label: t.nav.about, icon: User, href: '#about' },
     { id: 'timeline', label: t.nav.timeline, icon: GraduationCap, href: '#timeline' },
     { id: 'publications', label: t.nav.publications, icon: BookOpen, href: '#publications' },

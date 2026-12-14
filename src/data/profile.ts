@@ -111,7 +111,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ];
 
-// Research channels ordered per priority: BCG -> mmWave Radar -> Dementia/Digital Health -> MREPT
+// Research channels ordered per priority: BCG -> mmWave Radar -> Dementia/Digital Health -> MRI and MREPT
 export const RESEARCH_AREAS: ResearchArea[] = [
   {
     id: 'bcg',
@@ -176,20 +176,20 @@ export const RESEARCH_AREAS: ResearchArea[] = [
     id: 'mrept',
     code: 'CH-04',
     title: {
-      zh: '磁共振电特性成像与物理信息网络',
-      en: 'MREPT & Physics-Informed Neural Networks',
-      ja: 'MREPT と物理情報ニューラルネットワーク',
+      zh: 'MRI 和 MREPT',
+      en: 'MRI and MREPT',
+      ja: 'MRI と MREPT',
     },
     summary: {
-      zh: '结合物理信息神经网络（PINN）与重建误差补偿网络（REC-NN），提升低信噪比条件下的磁共振电特性断层成像（MREPT）重建精度。',
-      en: 'Combining Physics-Informed Neural Networks (PINN) and Reconstruction Error Compensation Networks (REC-NN) to improve low-SNR Magnetic Resonance Electrical Properties Tomography (MREPT).',
-      ja: '物理情報ニューラルネットワーク（PINN）および再構成誤差補償ネットワーク（REC-NN）を用い、低SNR環境下におけるMREPTの高精度再構成に取り組みました。',
+      zh: '从功能和概念上看磁共振成像（MRI）：磁体如何形成静磁场、射频信号如何产生图像；以及磁共振电特性成像（MREPT）如何由这些信号估计组织电特性。',
+      en: 'MRI as function and concept: how magnets set up the field and how radiofrequency signals form an image, and how MREPT estimates tissue electrical properties from those signals.',
+      ja: 'MRIを機能と概念から見る。磁石が静磁場をつくり、高周波信号が画像になる仕組み、およびMREPTがそれらの信号から組織の電気特性を推定する考え方。',
     },
     keywords: [
-      { zh: 'MREPT', en: 'MREPT', ja: 'MREPT' },
-      { zh: 'PINN', en: 'PINN', ja: 'PINN' },
-      { zh: 'REC-NN', en: 'REC-NN', ja: 'REC-NN' },
       { zh: 'MRI', en: 'MRI', ja: 'MRI' },
+      { zh: 'MREPT', en: 'MREPT', ja: 'MREPT' },
+      { zh: '磁体', en: 'Magnets', ja: '磁石' },
+      { zh: '电特性', en: 'Electrical properties', ja: '電気特性' },
     ],
   },
 ];

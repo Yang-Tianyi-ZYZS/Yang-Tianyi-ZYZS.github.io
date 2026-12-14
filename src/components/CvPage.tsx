@@ -131,7 +131,7 @@ export function CvPage({ onBackHome }: CvPageProps) {
             </p>
           </div>
 
-          {/* Research Focus (ordered CH-01..CH-04: BCG -> Radar -> Dementia Care -> MREPT) */}
+          {/* Research Focus (ordered CH-01..CH-04: BCG -> Radar -> Dementia Care -> MRI and MREPT) */}
           <section className="cv-print-section mt-7">
             <h2 className="border-b border-slate-200 pb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:border-slate-800 dark:text-emerald-300">
               {t.cv.sectionResearch}
