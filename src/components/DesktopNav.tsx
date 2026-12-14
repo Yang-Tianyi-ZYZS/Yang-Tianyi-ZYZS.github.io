@@ -1,4 +1,5 @@
-import { Activity, FileText, Moon, Sun } from 'lucide-react';
+import { FileText, Moon, Sun } from 'lucide-react';
+import { BcgBeatIcon } from './SiteIcons';
 import { PROFILE } from '../data/profile';
 import { useLocale } from '../i18n/LocaleContext';
 import { useTheme } from '../theme/ThemeContext';
@@ -34,7 +35,7 @@ export function DesktopNav({ activeSection, onOpenCv }: DesktopNavProps) {
         {/* Brand */}
         <a href="#monitor" className="group flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-emerald-600 transition-colors group-hover:bg-emerald-500/20 dark:text-emerald-300">
-            <Activity className="h-4 w-4" />
+            <BcgBeatIcon className="h-4 w-4" />
           </span>
           <div className="leading-tight">
             <div className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
