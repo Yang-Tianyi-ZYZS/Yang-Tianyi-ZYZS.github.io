@@ -26,6 +26,28 @@ export const PUBLICATIONS: Publication[] = [
     },
   },
   {
+    id: 'shimoda-2026-sice-le',
+    putCode: '',
+    title:
+      'Measurement Posture Classification Using Random Forest with a Chair-Based Ballistocardiogram and Force Sensing Resistor',
+    authors: ['Seitaro Shimoda', 'Tianyi Yang', 'Wenwei Yu'],
+    venue: '計測自動制御学会ライフエンジニアリング部門シンポジウム2026, Kagoshima, Japan',
+    publisher: '計測自動制御学会',
+    type: 'conference',
+    year: 2026,
+    month: 9,
+    featuredRank: null,
+    isFirstAuthor: false,
+    topic: 'bcg',
+    tags: ['BCG', 'Random Forest', 'Oral'],
+    conferenceUrl: 'https://www.sice.or.jp/org/le-symposium/2026/',
+    highlight: {
+      zh: '2026 年 9 月于日本鹿儿岛举行的该研讨会口头发表。',
+      en: 'Oral presentation at the September 2026 symposium in Kagoshima.',
+      ja: '2026年9月、鹿児島で開催された同シンポジウムの口頭発表。',
+    },
+  },
+  {
     id: 'morant-2026-sensors',
     putCode: '214303395',
     title:
@@ -138,10 +160,11 @@ export const PUBLICATIONS: Publication[] = [
     isFirstAuthor: false,
     topic: 'mrept',
     tags: ['ISMRM', 'Portable MRI', 'Poster', 'Program 470-06-115'],
+    conferenceUrl: 'https://www.ismrm.org/26m/',
     highlight: {
-      zh: '2026 年 5 月于南非开普敦 ISMRM 年会以海报发表（程序号 470-06-115）。公开摘要页未提供 DOI。',
-      en: 'Traditional poster at the May 2026 ISMRM annual meeting in Cape Town (program 470-06-115). The public abstract page has no DOI.',
-      ja: '2026年5月、ケープタウンのISMRM年次大会でポスター発表（プログラム番号 470-06-115）。公開抄録に DOI は付与されていない。',
+      zh: '2026 年 5 月于南非开普敦 ISMRM 年会以海报发表（程序号 470-06-115）。',
+      en: 'Traditional poster at the May 2026 ISMRM annual meeting in Cape Town (program 470-06-115).',
+      ja: '2026年5月、ケープタウンのISMRM年次大会でポスター発表（プログラム番号 470-06-115）。',
     },
   },
   {
@@ -159,9 +182,9 @@ export const PUBLICATIONS: Publication[] = [
     topic: 'digital-health',
     tags: ['EEG', 'GLMM', 'Poster'],
     highlight: {
-      zh: '2025 年 12 月于日本大阪举行的日本 BMI 研究会海报发表。公开检索未见 DOI 或正式论文集条目。',
-      en: 'Poster at the Japan BMI Workshop, Osaka, December 2025. No public DOI or proceedings entry was found.',
-      ja: '2025年12月、大阪で開催された日本BMI研究会のポスター発表。公開検索では DOI と正式な論文集項目は見つからなかった。',
+      zh: '2025 年 12 月于日本大阪举行的日本 BMI 研究会海报发表。',
+      en: 'Poster at the Japan BMI Workshop, Osaka, December 2025.',
+      ja: '2025年12月、大阪で開催された日本BMI研究会のポスター発表。',
     },
   },
   {
@@ -178,10 +201,11 @@ export const PUBLICATIONS: Publication[] = [
     isFirstAuthor: false,
     topic: 'digital-health',
     tags: ['EEG', 'CNN', 'Oral'],
+    conferenceUrl: 'https://www.sice.or.jp/org/le-symposium/2025/',
     highlight: {
-      zh: '2025 年 9 月于日本千叶举行的该研讨会口头发表。公开程序需密码，未见 DOI。',
-      en: 'Oral presentation at the September 2025 symposium in Chiba. The public program is access-restricted and no DOI was found.',
-      ja: '2025年9月、千葉で開催された同シンポジウムの口頭発表。公開プログラムは制限付きで、DOI は確認できなかった。',
+      zh: '2025 年 9 月于日本千叶举行的该研讨会口头发表。',
+      en: 'Oral presentation at the September 2025 symposium in Chiba.',
+      ja: '2025年9月、千葉で開催された同シンポジウムの口頭発表。',
     },
   },
   {

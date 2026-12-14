@@ -206,7 +206,8 @@ export function PublicationsSection() {
               const bibtex = generateBibtex(pub);
               const isOpen = openBibtexId === pub.id;
               const isCopied = copiedId === pub.id;
-              const paperHref = pub.oaUrl ?? (pub.doi ? `https://doi.org/${pub.doi}` : undefined);
+              const paperHref =
+                pub.conferenceUrl ?? pub.oaUrl ?? (pub.doi ? `https://doi.org/${pub.doi}` : undefined);
 
               return (
                 <article

@@ -26,6 +26,8 @@ export interface Publication {
   /** Omit when no public DOI exists. Do not invent one. */
   doi?: string;
   oaUrl?: string;
+  /** Official conference homepage. Not an abstract PDF or a DOI page. */
+  conferenceUrl?: string;
   featuredRank: 1 | 2 | null;
   isFirstAuthor: boolean;
   topic: ResearchTopic;
